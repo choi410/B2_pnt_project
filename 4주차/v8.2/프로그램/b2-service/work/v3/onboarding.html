@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>처음 오셨나요? 프로젝트 브리핑</title>
+<style>
+:root{--bg:#14161a;--card:#1d2026;--line:#2c3038;--text:#e8eaed;--muted:#9aa0a6;--accent:#f5c518;--red:#ff6b6b;--green:#4cc38a;--blue:#6ea8fe;--orange:#f0a04b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.form{display:grid;grid-template-columns:2fr 2fr 1.5fr auto;gap:12px;align-items:end}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select,input,button{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#111317;color:var(--text);font:inherit}
+button{background:var(--accent);color:#111;border:0;font-weight:700;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+.bar{height:8px;background:#111317;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-right:4px}
+.tag.ai{border-color:var(--accent);color:var(--accent)}
+.tag.db{border-color:var(--blue);color:var(--blue)}
+.tag.miss{border-color:var(--red);color:var(--red)}
+.tag.rule{border-color:var(--orange);color:var(--orange)}
+.s-해결됨{color:var(--green)} .s-진행{color:var(--blue)} .s-보류{color:var(--orange)} .s-없음{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#111317;border-radius:10px;padding:12px}
+.stat b{display:block;font-size:22px}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-of-type{border-top:0}
+.item .head{font-weight:700}
+.meta{color:var(--muted);font-size:13px}
+.quote{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0;color:#cfd3d8;font-size:14px}
+.quote.later{border-color:var(--green)}
+.reason{margin:4px 0}
+.pick{border:1px solid var(--accent);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.err{color:var(--red)}
+.hidden{display:none}
+details summary{cursor:pointer;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+@media (max-width:800px){.form{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>처음 오셨나요? 프로젝트 브리핑</h1>
+  <p class="sub" id="who">지난 회의를 모두 읽지 않아도, AI가 회의록이 등록될 때마다 미리 따라가 둔 결과로 <b>아직 끝나지 않은 일</b>과 <b>놓쳤을 수 있는 일</b>을 근거와 함께 정리합니다.</p>
+
+  <section class="card">
+    <div class="form">
+      <div><label for="project">프로젝트</label><select id="project"></select></div>
+      <div><label for="asof">이 회의 직후에 합류했다고 가정</label><select id="asof"></select></div>
+      <div><label for="role">내 역할 (선택)</label><input id="role" maxlength="40" placeholder="예: 전장 설계, 품질, PM"></div>
+      <div><button id="go">브리핑 보기</button></div>
+    </div>
+    <div id="progress" class="hidden">
+      <div class="bar"><div id="barfill"></div></div>
+      <div class="meta" id="stage"></div>
+    </div>
+    <p class="meta" id="coverage"></p>
+    <p id="error" class="err hidden"></p>
+  </section>
+
+  <div id="result" class="hidden">
+    <section class="card">
+      <h2>한눈에 보기 <span class="tag db">기록</span></h2>
+      <div class="grid" id="stats"></div>
+      <p class="meta" id="factline"></p>
+      <details><summary>지금 확정된 값 (변경 기록 기준)</summary><table id="confirmed"></table></details>
+    </section>
+    <section class="card">
+      <h2>먼저 볼 것 <span class="tag ai">AI</span></h2>
+      <div id="picks"></div>
+    </section>
+    <section class="card">
+      <h2>놓쳤을 수 있는 일 <span class="tag ai">AI</span></h2>
+      <p class="meta">회의에서 하기로 했지만, 그 뒤 회의록에 한 번도 다시 나오지 않은 항목입니다.</p>
+      <div id="dropped"></div>
+    </section>
+    <section class="card">
+      <h2>아직 진행 중이거나 보류된 일 <span class="tag ai">AI</span></h2>
+      <div id="open"></div>
+    </section>
+    <section class="card">
+      <h2>주제별 경위 <span class="tag ai">AI</span></h2>
+      <p class="meta">"왜 지금 이렇게 됐는지"를 주제별로 묶었습니다. 숫자는 변경 기록에 있는 값만 보여 줍니다.</p>
+      <div id="topics"></div>
+    </section>
+    <section class="card">
+      <details><summary id="donesum">해결된 항목</summary><div id="done"></div></details>
+    </section>
+    <p class="meta" id="footnote"></p>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let options = null, timer = null;
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') n.className = v; else n.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid !== null && kid !== undefined && kid !== false)
+    n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+
+async function api(path, body) {
+  const init = body ? {method: 'POST', headers: {'Content-Type': 'application/json', 'X-B2-Request': 'workspace'}, body: JSON.stringify(body)} : {};
+  const res = await fetch(path, init);
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new Error('LOGIN');
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '요청을 처리하지 못했습니다.');
+  return data;
+}
+
+function showError(message) {
+  const box = $('error');
+  box.replaceChildren();
+  if (message === 'LOGIN') {
+    box.append('먼저 메인 화면에서 로그인해 주세요. ', el('a', {href: '/'}, '메인 화면 열기'));
+  } else box.append(message);
+  box.classList.remove('hidden');
+}
+
+function fillMeetings() {
+  const p = options.projects.find(x => x.id === $('project').value);
+  $('asof').replaceChildren(...(p ? p.meetings : []).map((m, i, all) =>
+    el('option', {value: m.id}, `${m.date || ''} ${m.title || ''}${i === all.length - 1 ? ' (최신)' : ''}`)));
+  if (p && p.meetings.length) $('asof').value = p.meetings[p.meetings.length - 1].id;
+}
+
+async function init() {
+  try {
+    options = await api('/api/onboarding/options');
+  } catch (e) { showError(e.message); $('go').disabled = true; return; }
+  $('who').prepend(el('b', {}, `${options.user.name}님, `));
+  const withMeetings = options.projects.filter(p => p.meetings.length);
+  $('project').replaceChildren(...withMeetings.map(p => el('option', {value: p.id}, `${p.name} (회의 ${p.meetings.length}건)`)));
+  const most = withMeetings.slice().sort((a, b) => b.meetings.length - a.meetings.length)[0];
+  if (most) $('project').value = most.id;
+  fillMeetings();
+  $('project').onchange = () => { fillMeetings(); start(); };
+  $('asof').onchange = () => start();
+  $('go').onclick = () => start();
+  start();
+}
+
+async function start(auto) {
+  clearTimeout(timer);
+  $('error').classList.add('hidden');
+  if (!auto) $('go').disabled = true;
+  try {
+    const q = new URLSearchParams({project_id: $('project').value, as_of: $('asof').value, role: $('role').value.trim()});
+    const res = await api('/api/onboarding/briefing?' + q.toString());
+    showProgress(res);
+    if (res.briefing) render(res.briefing, res.briefing.warnings || []);
+    if (res.status === 'no_model' || res.status === 'error') showError((res.progress && res.progress.message) || '브리핑을 준비하지 못했습니다.');
+    if (res.status === 'updating' || res.status === 'waiting' || !res.briefing) timer = setTimeout(() => start(true), 5000);
+    else if (res.status === 'partial') timer = setTimeout(() => start(true), 15000);   // 회의록 분석이 끝나면 자동 반영
+  } catch (e) { showError(e.message); }
+  $('go').disabled = false;
+}
+
+function showProgress(res) {
+  const p = res.progress || {};
+  const busy = res.status === 'updating' || res.status === 'waiting' || !res.briefing;
+  $('progress').classList.toggle('hidden', !busy || res.status === 'no_model' || res.status === 'error');
+  if (busy) {
+    const part = p.total ? (p.done / p.total) : 0;
+    $('barfill').style.width = `${Math.max(3, Math.min(98, part * 100))}%`;
+    $('stage').textContent = p.status === 'updating'
+      ? `AI가 회의록을 따라가는 중 (${(p.done || 0) + 1}/${p.total || '?'}) · ${p.detail || ''}${p.model ? ' · ' + p.model : ''}`
+      : '백그라운드 작업을 기다리는 중입니다. 잠시 후 자동으로 다시 확인합니다.';
+  }
+  const lines = [];
+  if (res.reflected) lines.push(`회의록 ${res.total}건 중 ${res.reflected}건 반영됨`);
+  if (res.not_reflected && res.not_reflected.length) lines.push('반영 대기: ' + res.not_reflected.map(m => `${m.date} ${m.title}`).join(', '));
+  if (res.seconds) lines.push(`마지막 갱신 ${res.seconds}초 소요`);
+  if (p.model || (res.briefing && res.briefing.model)) lines.push('모델: ' + (res.briefing && res.briefing.model || p.model));
+  $('coverage').textContent = lines.join(' · ');
+}
+
+function statusClass(s) { return s === '해결됨' ? 's-해결됨' : s === '진행 중' ? 's-진행' : s === '보류' ? 's-보류' : 's-없음'; }
+
+function itemView(x) {
+  const t = x.tracking;
+  const tags = [el('span', {class: 'tag'}, x.kind)];
+  if (!x.rule_found) tags.push(el('span', {class: 'tag rule'}, '규칙 방식으로는 못 찾은 항목'));
+  if (t.needs_check) tags.push(el('span', {class: 'tag miss'}, '근거 미확인'));
+  const later = (t.evidence || []).map(e => el('div', {class: 'quote later'}, `${e.date} ${e.meeting.replace(/ \(.*\)$/, '')} · ${e.text}${e.outcome ? ' → ' + e.outcome : ''}`));
+  return el('div', {class: 'item'},
+    el('div', {class: 'head'}, el('span', {class: statusClass(t.status)}, `[${t.status}] `), x.subject, ' ', ...tags),
+    el('div', {class: 'meta'}, `${x.meeting} · 담당 ${x.owner} · 기한 ${x.due}`),
+    el('div', {class: 'quote'}, x.text),
+    t.reason ? el('div', {class: 'reason'}, (t.judged_by === 'ai' ? 'AI 판단: ' : '참고: ') + t.reason) : null,
+    ...later);
+}
+
+function render(r, warnings) {
+  const f = r.facts, items = r.items;
+  const by = Object.fromEntries(items.map(x => [x.id, x]));
+  const open = items.filter(x => ['진행 중', '보류'].includes(x.tracking.status));
+  const dropped = items.filter(x => x.tracking.status === '이후 언급 없음');
+  const done = items.filter(x => x.tracking.status === '해결됨');
+  $('stats').replaceChildren(
+    el('div', {class: 'stat'}, el('b', {}, f.meeting_count + '건'), '읽은 회의록'),
+    el('div', {class: 'stat'}, el('b', {}, items.length + '건'), 'AI가 찾은 후속 항목'),
+    el('div', {class: 'stat'}, el('b', {class: 's-없음'}, dropped.length + '건'), '이후 언급 없음'),
+    el('div', {class: 'stat'}, el('b', {class: 's-진행'}, open.length + '건'), '진행 중·보류'));
+  $('factline').textContent = `${f.project} · PM ${f.pm} · ${f.first_date} ~ ${f.last_date}` + (f.stage ? ` · 현재 단계: ${f.stage}` : '') +
+    (r.role ? ` · 역할: ${r.role}` : '') + (f.unreviewed ? ` · 아직 검토 전인 변경 기록 ${f.unreviewed}건` : '');
+  $('confirmed').replaceChildren(el('tr', {}, el('th', {}, '항목'), el('th', {}, '값'), el('th', {}, '날짜'), el('th', {}, '검수')),
+    ...f.confirmed.map(c => el('tr', {}, el('td', {}, c.title), el('td', {}, c.after), el('td', {}, c.date || ''), el('td', {}, c.review_state || ''))));
+  $('picks').replaceChildren(...(r.priorities.length ? r.priorities.map(p => {
+    const x = by[p.item_id];
+    return x ? el('div', {class: 'pick'}, el('div', {class: 'head'}, x.subject, ' ', el('span', {class: statusClass(x.tracking.status)}, `[${x.tracking.status}]`)),
+      p.reason ? el('div', {class: 'reason'}, p.reason) : null, el('div', {class: 'quote'}, `${x.meeting} · ${x.text}`)) : null;
+  }) : [el('p', {class: 'meta'}, '남은 항목이 없습니다.')]));
+  $('dropped').replaceChildren(...(dropped.length ? dropped.map(itemView) : [el('p', {class: 'meta'}, '없습니다.')]));
+  $('open').replaceChildren(...(open.length ? open.map(itemView) : [el('p', {class: 'meta'}, '없습니다.')]));
+  $('topics').replaceChildren(...(r.topics.length ? r.topics.map(t => el('div', {class: 'item'},
+    el('div', {class: 'head'}, t.topic), el('div', {}, t.story), t.why ? el('div', {class: 'meta'}, '이유: ' + t.why) : null,
+    el('details', {}, el('summary', {}, `근거 기록 ${t.records.length}건`),
+      ...t.records.map(c => el('div', {class: 'quote'}, `${c.date} · ${c.title}: ${c.before ? c.before + ' → ' : ''}${c.after} (${c.state}) — ${c.quote}`))))) :
+    [el('p', {class: 'meta'}, '변경 기록이 없습니다.')]));
+  $('donesum').textContent = `해결된 항목 ${done.length}건`;
+  $('done').replaceChildren(...done.map(itemView));
+  const missed = items.filter(x => !x.rule_found && x.tracking.status !== '해결됨').length;
+  $('footnote').textContent = `기준일 ${r.as_of} · 판단 모델: ${r.model || '-'} · ` +
+    `남은 항목 ${open.length + dropped.length}건 중 ${missed}건은 기존 규칙 방식(open_issues)으로는 찾지 못한 항목입니다.` +
+    (warnings.length ? ' · 경고: ' + warnings.join(' / ') : '');
+  $('result').classList.remove('hidden');
+}
+
+init();
+</script>
+</body>
+</html>
