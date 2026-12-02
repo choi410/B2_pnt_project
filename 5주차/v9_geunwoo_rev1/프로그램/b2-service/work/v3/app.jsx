@@ -44,7 +44,7 @@ import { categoryLabel, groupKey, HISTORY_STATES, matchesHistoryState, usedCateg
 import { updateWorkspace } from "./workspace_state.mjs";
 import workflow from "./team_ui/project_flow";
 import createApproval from "./team_ui/approval";
-import { ManagementBell, ManagementHistory, ManagementRequest, ManagementAction, useManagement } from "./management_ui";
+import { ManagementBell, ManagementHistory, ManagementRequest, ManagementAction, NewsSpotlight, resetNewsSpotlight, useManagement } from "./management_ui";
 const accountRoleLabel = (person) => person.level === "leader" ? "팀장" : "팀원";
 var isoDay = (a) => a.toISOString().slice(0, 10);
 var eventsOn = (a, e) => a.filter((t) => t.start <= e && t.end >= e);
@@ -105,7 +105,7 @@ function calendarWeeks(a, e) {
 function TrashPanel({ close: a, onChanged: e }) {
   const [purgeReason, setPurgeReason] = React.useState("");
   let [t, l] = (0, React.useState)(null),
-    [u, o] = (0, React.useState)("meetings"),
+    [u, o] = (0, React.useState)("projects"),
     [f, d] = (0, React.useState)(null),
     [i, m] = (0, React.useState)(!1),
     [p, x] = (0, React.useState)(""),
@@ -227,7 +227,6 @@ function TrashPanel({ close: a, onChanged: e }) {
             aria-label="휴지통 종류"
           >
             {[
-              ["meetings", "회의록"],
               ["projects", "프로젝트"],
             ].map(([r, h]) => (
               <button
@@ -243,6 +242,7 @@ function TrashPanel({ close: a, onChanged: e }) {
               </button>
             ))}
           </div>
+          <p className="trash-note">{"회의록은 영구 보존되므로 휴지통에 담기지 않아요. 프로젝트만 휴지통에서 복원하거나 정리할 수 있어요."}</p>
           {t ? (
             t[u].length ? (
               t[u].map((r) => (
@@ -1173,7 +1173,7 @@ function ProcessingMeetings({
                 {ask.length === 1 ? ask[0].title : "등록·분석 중인 회의록 전체"}
                 <br />
                 {
-                  "분석을 멈추고 휴지통으로 옮깁니다. 휴지통에서 복원할 수 있습니다."
+                  "분석을 멈추고 등록을 취소합니다."
                 }
               </p>
             </div>
@@ -2517,7 +2517,7 @@ function App() {
                         await he();
                         setToast(
                           ok +
-                            "건의 등록을 취소하고 휴지통으로 옮겼습니다." +
+                            "건의 등록을 취소했습니다." +
                             (bad ? " 일부는 취소하지 못했습니다: " + bad : ""),
                         );
                       })
@@ -3038,16 +3038,6 @@ function App() {
                     }
                   >
                     {needsMeetingRequest ? "정정 요청" : "본문 수정"}
-                  </Button>
-                  <Button
-                    icon={Trash2}
-                    onClick={() =>
-                      setModal({
-                        type: "trash",
-                      })
-                    }
-                  >
-                    {needsMeetingRequest ? "휴지통 이동 요청" : "휴지통으로 이동"}
                   </Button>
                 </div>
               )}
@@ -4876,6 +4866,9 @@ function App() {
       {modal?.type === "unifiedTrash" && (
         <TrashPanel close={() => setModal(null)} onChanged={he} />
       )}
+      <NewsSpotlight key={"spotlight-" + D.user.id} data={management} user={D.user}
+        onSelect={(row) => openRequest(row.can_review ? row.request_id : null, row)}
+        onHistory={() => setModal({type:"managementHistory", project:meeting?.project_id || pid, meeting:meeting?.id})} />
       {modal?.type === "managementHistory" && <ManagementHistory api={api} Modal={Modal}
         projects={D.projects} initialProject={modal.project} initialMeeting={modal.meeting}
         close={() => setModal(null)} openRequest={openRequest} />}
@@ -4896,7 +4889,7 @@ function App() {
       {modal?.type === "managementAction" && <ManagementAction key={modal.proposal.target_id} modal={modal}
         api={api} Modal={Modal} close={() => setModal(null)}
         saved={async (message) => { await he(); await management.refresh(); setToast(message); }} />}
-      {modal?.type === "managementStage" && <Modal title={isLead ? "회의 단계 변경" : "회의 단계 변경 요청"}
+      {modal?.type === "managementStage" && <Modal className="pnt-sheet" title={isLead ? "회의 단계 변경" : "회의 단계 변경 요청"}
         close={() => setModal(null)} footer={<Button primary disabled={working || !modal.reason.trim()}
           onClick={() => Ca(async () => {
             const { meeting, stage } = modal;
@@ -4913,8 +4906,8 @@ function App() {
             setModal(null); await management.refresh();
             setToast(isLead ? "회의 단계를 변경했습니다." : "팀장에게 요청을 보냈습니다.");
           })}>{isLead ? "반영" : "요청 보내기"}</Button>}>
-          <h3>{modal.meeting.title}</h3>
-          <p className="muted">{[modal.meeting.date, "현재 단계 · " + (modal.currentStage || "미지정")].filter(Boolean).join(" / ")}</p>
+          <p className="sheet-context"><Route size={18} aria-hidden="true" /><span><b>{modal.meeting.title}</b>
+            <small>{[modal.meeting.date, "현재 단계 · " + (modal.currentStage || "미지정")].filter(Boolean).join(" / ")}</small></span></p>
           <label>변경할 회의 단계<select value={modal.stage} onChange={e => setModal({...modal, stage:e.target.value})}>
             <option value="">자동 판단</option>{modal.stages.map(stage => <option key={stage}>{stage}</option>)}
           </select></label>
@@ -4978,6 +4971,7 @@ function App() {
             onClick={() =>
               Ca(async () => {
                 (await api("/logout", "POST"),
+                  resetNewsSpotlight(),
                   setD(null),
                   setModal(null),
                   setPage("home"),
@@ -5098,6 +5092,7 @@ function App() {
       )}
       {modal?.type === "source" && (
         <Modal
+          className="pnt-sheet"
           title={needsMeetingRequest ? "회의록 정정 요청" : "회의록 본문 수정"}
           close={() => setModal(null)}
           footer={
@@ -5167,6 +5162,7 @@ function App() {
       )}
       {modal?.type === "trash" && (
         <Modal
+          className="pnt-sheet"
           title={needsMeetingRequest ? "회의록 휴지통 이동 요청" : "회의록을 휴지통으로 이동할까요?"}
           close={() => setModal(null)}
           footer={
@@ -5193,9 +5189,10 @@ function App() {
             </React.Fragment>
           }
         >
-          <p>{meeting.title}</p>
-          <p className="muted">
-            {"이 회의록에서 나온 일정과 변경 기록도 목록에서 제외됩니다."}
+          <p className="sheet-context"><FileText size={18} aria-hidden="true" /><b>{meeting.title}</b></p>
+          <p className="request-callout" data-tone="danger">
+            <CircleAlert size={18} aria-hidden="true" />
+            <span>{"이 회의록에서 나온 일정과 변경 기록도 목록에서 제외됩니다."}</span>
           </p>
           {(needsMeetingRequest || currentMeeting?.management_protected) &&
             <label>휴지통 이동 사유<textarea rows="2" maxLength="500" value={modal.reason || ""} onChange={e => setModal({...modal, reason:e.target.value})} /></label>}
@@ -5232,7 +5229,8 @@ function App() {
             key={c.id}
             onClick={() =>
               Ca(async () => {
-                (await api("/demo-login", "POST", {
+                (resetNewsSpotlight(),
+                  await api("/demo-login", "POST", {
                   username: c.id,
                 }),
                   await he());
