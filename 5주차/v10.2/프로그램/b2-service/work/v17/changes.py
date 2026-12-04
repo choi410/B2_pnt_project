@@ -90,6 +90,7 @@ def review_changes(w,c,m,items,actor):
     if any(item.get(k)!=v for k,v in payload.items()):item['human_edited']=True
     item.update(payload)
    confirm_change(w,c,item,actor)
+   from work.v3 import change_watch;change_watch.check_on_confirm(w,c,item,actor)
   else:raise HTTPException(422,'기록·나중에 확인·제외 중 선택해 주세요.')
   item['version']+=1;w.save(c,'change_event',item)
   if choice.action!='defer':
@@ -935,7 +936,9 @@ def build_router(w):
     if item['review_state']!='제외':raise HTTPException(409,'제외한 후보만 검토 전으로 복원할 수 있습니다.')
     archive_record(w,item,actor,'복원')
     item['review_state']='검토 전'
-   elif body.action=='confirm':confirm_change(w,c,item,actor)
+   elif body.action=='confirm':
+    confirm_change(w,c,item,actor)
+    from work.v3 import change_watch;change_watch.check_on_confirm(w,c,item,actor)
    else:raise HTTPException(422,'처리 방식을 확인해 주세요.')
    item['version']+=1;w.save(c,'change_event',item)
    if body.action in ('confirm','exclude'):review_log.log(w,c,'확인' if body.action=='confirm' else '제외',item,actor=actor)

@@ -33,6 +33,7 @@ import {
   PanelLeftOpen,
   SquarePen,
   History,
+  Clock,
   Route,
 } from "lucide-react";
 import logo from "./assets/pnt-logo.png";
@@ -43,6 +44,7 @@ import { SheetOriginal } from "./sheet_original";
 const sheetSource = (m) => ["xls", "xlsx", "xlsm"].includes(m?.source_type) && !(m?.revision > 1);
 import { Paperclip } from "lucide-react";
 import { HistoryToolbar } from "./history_toolbar";
+import { StaleChanges, MeetingChecks } from "./stale_changes";
 import { ProjectSelector } from "./project_selector";
 import { HistoryCategoryEditor } from "./history_category_editor";
 import { categoryLabel, groupKey, HISTORY_STATES, matchesHistoryState, usedCategories } from "./history_filters.mjs";
@@ -3173,6 +3175,9 @@ function App() {
               </button>
               <span>{Br(meeting)}</span>
             </div>
+            {meeting.analysis_state === "ready" && !meeting.analysis_stale && (
+              <MeetingChecks checks={meeting.checks} onLines={(ids) => { setFocus(ids); setTab("source"); }} />
+            )}
             {tab === "ai" ? (
               <SheetOriginal meeting={meeting} />
             ) : tab === "summary" ? (
@@ -4226,7 +4231,8 @@ function App() {
                   he,
                 },
                 __H = workflow.hist,
-                __fl = __H.tab === "flow";
+                __st = __H.tab === "stale",
+                __fl = !__st && __H.tab === "flow";
               return (
                 <React.Fragment>
                   <div className="tabs pf-tabs" role="group" aria-label="프로젝트 보기 방식">
@@ -4246,8 +4252,8 @@ function App() {
                     </button>
                     <button
                       type="button"
-                      className={__fl ? "" : "active"}
-                      aria-pressed={!__fl}
+                      className={__fl || __st ? "" : "active"}
+                      aria-pressed={!__fl && !__st}
                       onClick={() => {
                         __H.tab = "hist";
                         setD((y) => ({
@@ -4258,8 +4264,24 @@ function App() {
                       <History size={18} aria-hidden="true" />
                       {"변경이력"}
                     </button>
+                    <button
+                      type="button"
+                      className={__st ? "active" : ""}
+                      aria-pressed={__st}
+                      onClick={() => {
+                        __H.tab = "stale";
+                        setD((y) => ({
+                          ...y,
+                        }));
+                      }}
+                    >
+                      <Clock size={18} aria-hidden="true" />
+                      {"오래 열린 요청"}
+                    </button>
                   </div>
-                  {__fl ? (
+                  {__st ? (
+                    <StaleChanges api={api} projectId={pid} openMeeting={(id) => Ca(() => ff(id))} />
+                  ) : __fl ? (
                     pid ? (
                       workflow.Flow(__X)
                     ) : (

@@ -14,7 +14,7 @@ from work.v3.analysis_progress import stamp,epoch,estimate_runtime,progress_snap
 from work.v3.approval import latest_by_meeting,summary as approval_summary
 from work.v3.management import meeting_permission, protected, record, require_lead, reason_required
 from work.v3.requirements import build_requirements
-from work.v3 import review_log
+from work.v3 import review_log, change_watch
 
 def norm(text):
     return re.sub(r'[\s·_().\-]', '', text or '').casefold()
@@ -702,6 +702,13 @@ def run_analysis(w,mid,job):
                     seen.add(key);kept.append(e);w.save(c,'change_event',e)
                 metrics.update(dropped_notes=dropped_notes,dropped_changes=dropped_changes,seconds=round(time.perf_counter()-started,2),analysis_seconds=round(time.perf_counter()-acquired,2),source_chars=len(current['source']),source_revision=revision,
                                cache_hit=bool(metrics['passes']) and all(p.get('cache_hit') for p in metrics['passes']))
+                # v10.2 목표 3: 조용히 틀릴 수 있는 경우를 회의록에 '확인 필요'로 남긴다(막지는 않음).
+                try:
+                    from work.v3.analysis_checks import meeting_checks
+                    live=[o for o in w.all_records(c,'change_event') if o['meeting_id']==mid and not o.get('superseded_by_revision') and o.get('review_state')!='제외']
+                    current['checks']=meeting_checks(current['lines'],live,metrics,current.get('warnings'))
+                except Exception:
+                    current['checks']=[]
                 current.update(layout=layout,brief=brief,v3_bundle=bundle,reviewed_bundle=bundle,overview={k:bundle[k] for k in ('summary','decisions')},candidates=bundle['candidates'],ai_snapshot={'bundle':deepcopy(bundle),'created_at':w.now(),'model':metrics.get('model')},analysis_state='ready',analysis_phase='complete',analysis_stale=False,error='',metrics=metrics,analysis_finished_at=w.now(),change_scan_state='ready',change_scan_revision=revision,change_scan_extraction_version=EXTRACTION_VERSION,version=current['version']+1)
                 w.save(c,'meeting',current)
             # 분석이 끝나면 같은 AI로 이 회의의 진행 단계도 판단해 둔다. 실패해도 분석 결과에는 영향 없음.
@@ -821,6 +828,7 @@ def build_router(w):
                     if not target:raise HTTPException(422,'\uc5f0\uacb0\ud560 \ud56d\ubaa9\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \ubaa9\ub85d\uc744 \uc0c8\ub85c \uace0\uce5c \ub4a4 \ub2e4\uc2dc \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.')
                     if target['category']!=item['category']:raise HTTPException(422,'\uac19\uc740 \uad6c\ubd84\uc758 \ud56d\ubaa9\ub07c\ub9ac\ub9cc \uc5f0\uacb0\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.')
                 confirm_v3(w,c,item,actor,target,[e for e in others if e.get('review_state')=='\ud655\uc778\ub428'])
+                change_watch.check_on_confirm(w,c,item,actor)
             elif body.action=='\uc81c\uc678':item.update(review_state='\uc81c\uc678',confirmed_by=actor['id'],confirmed_at=w.now())
             else:item.update(review_state='\uac80\ud1a0 \uc804',confirmed_by=None,confirmed_at=None)
             item.update(version=item['version']+1,human_edited=True,updated_at=w.now(),updated_by=actor['id'])
@@ -830,6 +838,16 @@ def build_router(w):
                 record(w,c,p,'변경 항목 확인 취소' if body.action=='검토 전' else '변경 항목 제외',
                        actor['id'],mid=m['id'],title=m['title'],detail=item['title'],reason=body.reason)
         return {**item,'context':change_context(item['quotes'],item['after'])}
+    @r.get('/stale-changes')
+    def stale_changes(project_id:str='',days:int=change_watch.STALE_DAYS,actor=Depends(w.user)):
+        """오래 열린 요청·보류 모아 보기: 회의일로부터 days일이 지났고 뒤 회의에 같은 대상 기록이 없는 항목."""
+        days=max(1,min(days,365))
+        with w.connect() as c:
+            projects={p['id']:p for p in w.all_records(c,'project') if actor['id'] in p['members'] and (not project_id or p['id']==project_id)}
+            meetings={m['id']:m for m in w.all_records(c,'meeting') if m['project_id'] in projects and not m.get('deleted_at')}
+            events=[e for e in w.all_records(c,'change_event') if e['meeting_id'] in meetings]
+            rows=change_watch.stale(events,{k:m.get('date') or '' for k,m in meetings.items()},days=days)
+        return {'days':days,'items':[{**r,'project_name':projects[r['project_id']]['name'],'meeting_title':meetings[r['meeting_id']].get('title','')} for r in rows]}
     @r.get('/meetings/{mid}/line-boxes')
     def line_boxes(mid,actor=Depends(w.user)):
         with w.connect() as c:
@@ -1066,7 +1084,7 @@ def build_router(w):
                             if isinstance(x.get('text'),str):x['text']=plain_text(x['text'])
                     return out
                 except Exception:return None
-            meetings=[{k:m.get(k) for k in ('id','project_id','title','date','author','analysis_state','analysis_phase','analysis_stale','error','version','revision','created_at','warnings','source_type','filename')}|{'points':note_points(m),'open_issues':issues_of.get(m['id'],[]),'outline':outline_of(m),'metrics':m.get('metrics',{}),'progress':progress.get(m['id']),'approval':approval_summary(approvals[m['id']],current,m['revision']) if m['id'] in approvals else None} for m in ms]
+            meetings=[{k:m.get(k) for k in ('id','project_id','title','date','author','analysis_state','analysis_phase','analysis_stale','error','version','revision','created_at','warnings','source_type','filename','checks')}|{'points':note_points(m),'open_issues':issues_of.get(m['id'],[]),'outline':outline_of(m),'metrics':m.get('metrics',{}),'progress':progress.get(m['id']),'approval':approval_summary(approvals[m['id']],current,m['revision']) if m['id'] in approvals else None} for m in ms]
             pending_ids={e['meeting_id'] for e in es if e.get('review_state') not in ('확인됨','제외')}
             for meeting in meetings:
                 raw=by[meeting['id']]

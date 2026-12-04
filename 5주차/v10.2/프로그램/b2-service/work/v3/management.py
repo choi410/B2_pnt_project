@@ -133,6 +133,13 @@ def build_router(w):
 
     @router.get('/news')
     def news(actor=Depends(w.user)):
+        try:
+            from work.v3 import change_watch
+            with w.connect() as c:
+                c.execute('BEGIN IMMEDIATE')
+                change_watch.sweep(w, c)
+        except Exception:
+            pass
         with w.connect() as c:
             read_ids = set(seen(c, actor))
             rows = sorted(inbox(c, actor), key=lambda r: r['at'], reverse=True)
