@@ -2063,7 +2063,7 @@ function App() {
                 }}
               >
                 <textarea
-                  rows={2}
+                  rows={1}
                   value={heroDraft}
                   maxLength={500}
                   autoFocus

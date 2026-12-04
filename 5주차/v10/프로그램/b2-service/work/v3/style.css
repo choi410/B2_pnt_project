@@ -1758,3 +1758,10 @@ main,main:has(.hx),main:has(.pf-tabs){max-width:1320px;margin-left:auto;margin-r
 .ask,.ask-recent{max-width:none}
 html{scrollbar-gutter:stable}
 }
+/* Home question box: a conventional one-line search field (about 46px high, up to 720px wide, normal text
+   size) with the send button inside on the right. Shift+Enter still adds lines; the field scrolls. */
+.ask-box{flex-direction:row;align-items:center;max-width:720px;border-radius:10px;box-shadow:none}
+.ask-box textarea,html body .ask-box textarea{min-height:0;height:44px;padding:10px 14px;font-size:.95rem;line-height:1.5;overflow-y:auto;scrollbar-width:none}
+.ask-box-foot,html body .ask-box-foot{padding:0 6px 0 0}
+.ask-box-foot>span{display:none}
+.ask-box-foot button,html body .ask-box-foot button{width:32px;height:32px;border-radius:8px}
