@@ -28,6 +28,10 @@ ELECTRICAL_RISK = re.compile(r'퓨즈|(?:소자|부품).{0,12}(?:소손|탔)|과
 DECISION_ADVICE = re.compile(r'(?:해도|해\s*봐도)\s*(?:될까|되나|괜찮|큰\s*문제)|'
                              r'(?:문제(?:\s*사항)?|리스크|위험)(?:이|가|은|는)?\s*(?:있을까|없을까|있을지)')
 ADVICE = re.compile(r'어떻게\s*(?:하면\s*좋|해야|대응|해결|조치|처리)|무슨\s*조치|조언해|대응책|해결\s*(?:책|방안|방법)|'+DECISION_ADVICE.pattern)
+PAST_RECORDS = re.compile(
+    r'(?:이전\s*회의록|과거\s*회의록|회의록(?:에서|에)\s*(?:이미|전에|예전에))[^.!?]{0,45}'
+    r'비슷한\s*(?:조치|대응|시험|테스트|결과|기록)'
+)
 SUGGESTED_ACTION = re.compile(r'재\s*(?:연마|가공)|(?:교체|개조|분해)\s*(?=해도|해\s*봐도)')
 SPEC_ADVICE = re.compile(r'(?<![가-힣])(?:몇\s*(?:미리|밀리|mm|cm|도|rpm|m/min|kPa)|얼마)(?:로|으로)\s*(?:해야|맞추면|설정하면)', re.I)
 GENERIC_DIFFICULTY = re.compile(
@@ -64,10 +68,12 @@ TOPIC_EQUIVALENTS = tuple(tuple(normalized(label) for label in group) for group 
 ))
 ISSUE = re.compile(r'편차|우려|위험|문제|불량|미달|초과|넘었|넘어|지연|고장|발생|보류|부족|않았|소손|탔|과전류')
 ACTION = re.compile(r'보완|점검|조정|개선|재시험|조치|시험|교체|수정|검증|재검토')
-CHANGE_ACTION = re.compile(r'보완했|조정했|개선했|교체했|수정했|보완해|조정해|교체해')
+CHANGE_ACTION = re.compile(r'(?:보완|조정|개선|교체|수정|교정)(?:했|해|하고|한\s*(?:뒤|후)|하였다)')
+FAILED_TRIAL = re.compile(r'재발|발생했|미달했|초과했|해결되지\s*않|실패했')
 RELATED_FIELD = re.compile(r'(?:압연|롤|이송|운전|생산|코팅|교반|권취|건조|검사|실링|밀봉)\s*'
-                           r'(?:속도|온도|장력|불량|편차|용량|압력|폭|두께)|정격\s*용량')
-RELATED_OUTCOME = re.compile(r'합의|확정|보류|유지|충족|재시험|보완|점검|조치|대응')
+                           r'(?:속도|온도|장력|불량|편차|용량|압력|폭|두께)|정격\s*용량|'
+                           r'(?:배기|흡기|급기|환기|송풍)\s*(?:풍량|유량)|칼날\s*간극')
+RELATED_OUTCOME = re.compile(r'합의|확정|보류|유지|충족|재시험|다시\s*시험|보완|점검|조치|대응|해소')
 OUTCOME = re.compile(r'확정|합의|충족|해결|복구')
 UNCONFIRMED = re.compile(r'확정\s*하지\s*않|합의\s*하지\s*않|미확정|미합의|철회|취소')
 FOLLOWUP = re.compile(
@@ -93,7 +99,7 @@ def matches(question):
         return False
     request = GENERAL_ADVICE.search(question)
     incident = question[:request.start()] if request else question
-    return bool(EXPERIENCE.search(incident) or (ADVICE.search(incident) or request) and
+    return bool(EXPERIENCE.search(incident) or (ADVICE.search(incident) or PAST_RECORDS.search(incident) or request) and
                 (ISSUE.search(incident) or any(p.search(incident) for p in SYMPTOMS)
                  or DECISION_ADVICE.search(incident) and re.search(r'변경|조정|요청|걱정|재연마|교체|개조|설비|장비',incident)))
 
@@ -112,7 +118,9 @@ def advice_context(w,c,actor,question,previous,projects,project_id=None):
             return None,None,project_id
         if project_id and origin and project_id != origin:
             return None,None,project_id
-        combined = previous_context['issue_question'] + '\n' + question
+        prior_answer = (previous or {}).get('job',{}).get('result',{})
+        followup = question if prior_answer.get('cases') or prior_answer.get('related_records') else '일반적인 조언만 해줘'
+        combined = previous_context['issue_question'] + '\n' + followup
         return None,combined,project_id or origin
     if SPEC_ADVICE.search(question) and not EXPERIENCE.search(question):
         context = {'query':question,'project_ids':[]}
@@ -205,6 +213,7 @@ def _resolved_histories(tools, docs, projects, wording, symptoms, reviewed):
                 if all(symptom.search(text) for symptom in symptoms) and ISSUE.search(text):
                     problem_rows.append((mid,line))
                 if (ACTION.search(text) or suggested_action) and not UNCONFIRMED.search(text) and (
+                        not FAILED_TRIAL.search(text) or CHANGE_ACTION.search(text)) and (
                         not suggested_action or normalized(suggested_action[0]) in normalized(text)):
                     action_rows.append((mid,line))
         if problem_rows and action_rows:
@@ -225,15 +234,17 @@ def _related_records(docs, projects, origins, wording, symptoms, excluded, sourc
         if doc['meeting_id'] in excluded or doc['project_id'] not in projects:
             continue
         current = doc['project_id'] in origins
-        matching_title = current and any(anchor in normalized(doc['title']) for anchor in fields)
+        matching_title = any(_topic_matches(anchor, normalized(doc['title'])) for anchor in fields)
         for line in retrieval.document_lines(doc):
             text = line['text']
             if not content_line(text) or len(text)>450 or not RELATED_OUTCOME.search(text):
                 continue
             symptom = any(pattern.search(text) for pattern in symptoms)
-            field = any(anchor in normalized(text) for anchor in fields)
-            nearby = current and (field or matching_title and re.search(r'시험|재시험|보류|유지',text))
-            if nearby or symptom and (field or current):
+            field = any(_topic_matches(anchor, normalized(text)) for anchor in fields)
+            nearby = current and (field or symptom or matching_title and re.search(r'시험|재시험|보류|유지',text))
+            matching_condition = field or matching_title or not fields and any(
+                pattern in SPECIFIC_SYMPTOMS for pattern in symptoms)
+            if nearby or symptom and matching_condition:
                 rows.append((current,symptom,doc,line))
     rows.sort(key=lambda row:(row[0],row[1],row[2]['date'] or '',row[3]['id']),reverse=True)
     records=[]
@@ -287,7 +298,7 @@ def _solution_guidance(w, wording, cases, trace):
 
 def _make_case(project, related, problems, actions, final_id, docs, sources):
     problem = next(((mid,row) for mid,row in problems if mid!=final_id),problems[0])
-    actions = sorted(actions,key=lambda item:(item[0]!=final_id, not CHANGE_ACTION.search(item[1]['text']),
+    actions = sorted(actions,key=lambda item:(not CHANGE_ACTION.search(item[1]['text']), item[0]!=final_id,
                                              not OUTCOME.search(item[1]['text']), item[1]['id']))
     action = actions[0]
     prior = [(e, lines) for e,lines in related[:-1] if e['business_state'] in ('요청','보류')]
@@ -415,7 +426,7 @@ def run(w,jid,origin_id):
     general_only = bool(general and (re.search(r'답변\s*만|조언\s*만',general[0]) or
                         not re.search(r'도|같이|함께',general[0]) and
                         (GENERAL_ADVICE.fullmatch(job['question']) or not EXPERIENCE.search(issue_question))))
-    support = bool(general or PAST_ACTION.search(issue_question) or ADVICE.search(issue_question) or
+    support = bool(general or PAST_ACTION.search(issue_question) or ADVICE.search(issue_question) or PAST_RECORDS.search(issue_question) or
                    re.search(r'FAT|시운전|재설계',issue_question,re.I))
     trace = lambda stage,**values:questions.trace_job(jid,stage,**values)
     try:

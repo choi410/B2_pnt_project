@@ -20,6 +20,12 @@ USAGE_QUERY = re.compile(
     r'프로젝트(?:가|는|를|을)?\s*(?:어떤\s*거야|뭐야|뭐가\s*있어|알려\s*(?:줘|주세요)|'
     r'(?:찾아|보여)\s*(?:줘|주세요)|목록|있(?:어|나요))?'
 )
+ACTUAL_APPLIED_QUERY = re.compile(
+    r'(?P<topic>[^?!.]{2,65}?)(?:을|를)?\s+(?:현장(?:에|에서)?|실제로)\s*'
+    r'(?:사용|적용|도입|채택)\s*(?:한|된)\s*(?:곳|프로젝트)(?:만|을|은)?'
+    r'(?:\s*(?:보여|알려)\s*(?:줘|주세요))?(?:[.!?]\s*(?:예정|계획)(?:은|을|만)?\s*'
+    r'(?:빼|제외해)\s*(?:줘|주세요))?'
+)
 AGREED_USAGE_QUERY = re.compile(
     r'(?P<topic>[^?!.]{2,65}?)(?:을|를)?\s*(?:사용|적용|도입|채택)\s*하기로\s*'
     r'(?:합의|확정|결정)(?:하거나\s*(?:합의|확정|결정))?\s*한\s*프로젝트(?:들)?(?:만|를|는|가)?\s*'
@@ -227,14 +233,17 @@ def price_estimate(question):
 
 def intent(question, previous=None):
     text = question.strip().rstrip('?! .')
+    summary_text = re.sub(r'^(?:우선|일단|먼저)\s+', '', text)
     if match := MENTION_QUERY.fullmatch(text):
         return {'mode':'project_mention','topic':match['topic'].strip(),'actual':False}
     if match := AGREED_USAGE_QUERY.fullmatch(text):
         return {'mode':'project_usage','topic':match['topic'].strip(),'actual':False,'agreed_adoption':True}
+    if match := ACTUAL_APPLIED_QUERY.fullmatch(text):
+        return {'mode':'project_usage','topic':match['topic'].strip(),'actual':True}
     if match := USAGE_QUERY.fullmatch(text):
         topic = re.sub(r'\s*(?:을|를)$', '', match['topic']).strip()
         return {'mode':'project_usage','topic':topic,'actual':bool(match['actual'])}
-    if match := SUMMARY_QUERY.fullmatch(text):
+    if match := SUMMARY_QUERY.fullmatch(summary_text):
         return {'mode':'project_summary','name':(match['name'] or '').strip(),'use_context':True}
     if match := WHOLE_SUMMARY.fullmatch(text):
         name = re.sub(r'\s*프로젝트(?:의|를)?$', '', (match['name'] or '').strip())

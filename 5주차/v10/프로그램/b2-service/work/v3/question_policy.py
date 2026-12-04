@@ -289,6 +289,14 @@ def recorded_agreements(w,c,projects,question,plan=None):
                     re.search(r'(?:합의|승인)(?:하지\s*않|되지\s*않)',s['text']) or
                     (re.search(r'(?:합의|승인)(?:을|를)\s*보류',s['text'])
                      and clean(e['after']) in clean(s['text']) and numbers(e['after'])<=numbers(s['text']))
+                    or any(other['business_state']=='보류' and other['meeting_id']==e['meeting_id']
+                           and clean(other['after'])==clean(e['after'])
+                           and re.search(r'보류했|보류하였|보류함|보류됐',hold['text'])
+                           and clean(e['after']) in clean(hold['text'])
+                           and any(clean(values[0]) in clean(clause) and re.search(r'유지한다|유지하기로|유지했',clause)
+                                   and not re.search(r'않|못|아니|무효|취소',clause)
+                                   for clause in re.split(r'[.!?]\s+|\n',hold['text']))
+                           for other,hold in later)
                 ) and not re.search(r'철회|취소|무효|(?:기존|종전|이전).{0,25}보류',doc['body'])
                 if not (preserved or pending_only):return None
         citations=[add(s) for e,s in current]
@@ -297,7 +305,7 @@ def recorded_agreements(w,c,projects,question,plan=None):
         else:
             text=t['title']+': '+values[0]+' (회의록에 기록된 합의)'
             if later:
-                e,s=max(later,key=lambda x:x[1]['date'])
+                e,s=max(later,key=lambda x:(x[1]['date'],x[0]['business_state']=='보류'))
                 citations.extend(add(source) for _,source in later)
                 if (e.get('business_state')=='요청' and e['after'].strip() and clean(e['after']) in clean(s['text'])
                         and numbers(e['after'])<=numbers(s['text']) and re.search(r'승인(?:을|를)\s*보류했다',s['text'])):

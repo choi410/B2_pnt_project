@@ -2,6 +2,38 @@
 import re
 
 
+BARE_PM = re.compile(
+    r'(?:(?:그럼|그러면)\s*)?(?:누가\s*PM(?:이야|인가요|이에요|이었지)|'
+    r'PM(?:은|이|이름은)?\s*(?:누구(?:야|인가요|였지)|알려\s*줘(?:요)?))[?!.\s]*',
+    re.IGNORECASE,
+)
+
+
+def contextual_pm(w,c,actor,question,previous,projects,project_id=None,meeting_id=None):
+    if meeting_id or not BARE_PM.fullmatch(question):
+        return None
+    available = {project['id']:project for project in projects}
+    context = (previous or {}).get('context', {})
+    ids = context.get('project_ids', [])
+    recorded = context.get('project_id')
+    result = (previous or {}).get('job', {}).get('result', {})
+    if len(ids)>1 and result.get('mode')=='value_comparison' and result.get('answerable') and recorded in ids:
+        ids = [recorded]
+    selected = project_id or (ids[0] if len(ids)==1 else None)
+    if selected and selected not in available:
+        w.project(c,selected,actor)
+    scoped = [available[selected]] if selected in available else []
+    if not scoped:
+        choices = [available[i] for i in ids if i in available] or projects
+        return {'query':question,'project_ids':[]}, {
+            'kind':'clarification','answerable':False,'points':[],'sources':[],
+            'message':'어느 프로젝트의 PM을 확인할까요?',
+            'projects':[{'id':p['id'],'name':p['name']} for p in choices],
+        }
+    return {'query':question,'project_id':selected,'project_ids':[selected],
+            'label':scoped[0]['name']}, answer(w,c,scoped,{'operation':'owner','per_project':False})
+
+
 def owner_filter_people(w,c,projects,question):
     """Recognize accessible registered PM names before project-name guessing.
 

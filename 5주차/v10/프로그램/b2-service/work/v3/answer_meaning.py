@@ -86,7 +86,7 @@ SUBJECTS = (r'속도', r'납품|납기|출하', r'커버|개폐', r'코팅\s*폭
 DONE = r'완료(?:되었|됐|했|하였|됨|된|했습니다|되었습니다)|끝(?:났|난)|마쳤|마무리(?:했|되었|됐)|반영(?:했|됐|되었)'
 NOT_DONE = r'않|못|아니|없|예정|계획|목표|여부|되면|하면|조건|경우|까지.*완료|진행\s*중|재개정|재작업|추가\s*(?:수정|작업)|철회|취소'
 COMPLETION_ACTIONS = ('교체', '출고', '출하', '납품', '인도', '설치', '검수', '검사',
-                      '수령', '접수', '제출', '반입', '발송', '교정', '개조', '보수', '입고')
+                      '수령', '접수', '제출', '반입', '발송', '교정', '개조', '보수', '입고', 'sat', 'fat')
 _ACTION = '|'.join(COMPLETION_ACTIONS)
 _PAST_QUESTION = r'(?:했|됐|되었|하였)(?:어(?:요)?|지|나요|습니까|는지)'
 _ACTION_QUESTION = re.compile(
@@ -169,7 +169,7 @@ def event_patterns(action):
              r'|(?:이번|다음)\s*(?:주|달)(?:에|로|까지)?\s+)?')
     lead += r'(?:(?:아직|이미|최종|현재|실제로)\s+)?'
     completion = rf'(?:완료\s*)?{_EVENT_DONE}'
-    unverified = re.compile(lead + _EVENT_UNVERIFIED)
+    unverified = re.compile(lead + _EVENT_UNVERIFIED, re.I)
     condition = topic + r'[^.!?\n]{1,60}?\s+(?:이후|후|뒤)(?:에)?\s+'
     assignment = (
         rf'{start}(?:[은는이가을를])?\s+(?:담당자[^.!?\n]{{0,30}}미정|'
@@ -177,9 +177,9 @@ def event_patterns(action):
     )
     state = re.compile(
         rf'{lead}(?:{completion}|{_EVENT_NOT_PERFORMED}|{_EVENT_UNVERIFIED}|{_EVENT_OTHER}|(?:일부\s+)?완료(?:\s|$|[.!?]))|'
-        rf'{condition}(?:{_EVENT_OTHER})|{assignment}')
-    done = re.compile(lead + rf'(?:{completion}|완료(?:\s*$|[.!?]))')
-    not_performed = re.compile(lead + _EVENT_NOT_PERFORMED)
+        rf'{condition}(?:{_EVENT_OTHER})|{assignment}', re.I)
+    done = re.compile(lead + rf'(?:{completion}|완료(?:\s*$|[.!?]))', re.I)
+    not_performed = re.compile(lead + _EVENT_NOT_PERFORMED, re.I)
     return state, done, not_performed, unverified
 
 

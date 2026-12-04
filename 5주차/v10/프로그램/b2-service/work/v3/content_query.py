@@ -9,7 +9,8 @@ from typing import Literal,NamedTuple
 from pydantic import BaseModel,ConfigDict,Field
 from work.v3.query_intent import strip_labels
 from work.v17.evidence_text import (HEAD, META, MEASUREMENT, MEASUREMENT_TERM, NUMBER, SCALAR_NUMBER, UNIT,
-                                    content_line, coverage, measurement_key, normalize_request, normalized, topic_terms)
+                                    content_line, coverage, measurement_key, measurement_matches,
+                                    normalize_request, normalized, topic_terms)
 from work.v17.retrieval import document_lines
 
 LINEAR_SPEED = r'(?:라인|압연|이송|운전|생산)\s*속도'
@@ -79,6 +80,13 @@ LATEST_VALUE_CHANGE = re.compile(
     r'(?:바뀌었|변경됐|변경되었|달라졌)(?:어(?:요)?|나요|지|는지)[?!.\s]*'
 )
 SCHEDULE_FIELD = re.compile(r'(?:납품|납기|출하|출고|반입|인도|검수|설치)\s*일(?:자)?|인수\s*시험')
+CONFIRM_VALUE = re.compile(
+    rf'(?<![\w.,+\-−])(?P<value>{NUMBER})\s*(?P<unit>{UNIT})?\s*(?:으로|로)\s*'
+    r'(?:최종\s*)?(?:합의|확정|결정)(?:한\s*거(?:야|예요|인가요)|했(?:어|나요|지)|됐(?:어|나요|지)|되었(?:어|나요))[?!.\s]*$',
+    re.I,
+)
+NOT_AGREED = re.compile(r'아직\s*(?:합의|확정|결정)하지\s*않|(?:합의|확정|결정)\s*전|'+HOLD_WORDING.pattern)
+EXPLICIT_BLOCKER = re.compile(r'[^.!?。\n]*(?:없어|부족해|미제출이라)[^.!?。\n]*(?:추가\s*검토|보류)[^.!?。\n]*[.!?。]?')
 
 
 def explicit_measurement_reason(question):
@@ -199,6 +207,14 @@ def early_evidence(w,question,sources,docs,trace=None):
     scope=sources[0].get('query_scope',{})
     terms=scope.get('search_terms')
     operation=scope.get('operation')
+    if operation=='decision' and (match:=CONFIRM_VALUE.search(question)):
+        confirmed=confirm_unapproved_value(question,match,sources,docs,trace)
+        if confirmed:
+            return EvidenceAttempt([confirmed],True)
+    if operation=='responsibility' and scope.get('mode') in ('current','as_of'):
+        unassigned=unassigned_owner_and_deadline(question,sources,docs,trace)
+        if unassigned:
+            return EvidenceAttempt([unassigned],True)
     latest_change=LATEST_VALUE_CHANGE.fullmatch(question)
     historical_value=(scope.get('mode')=='as_of' and operation in ('content','decision')
                       and re.search(r'얼마|어느\s*정도',question))
@@ -266,6 +282,81 @@ def original_evidence_lines(sources,docs,question):
             for line in document_lines(doc)
             if line['id'] in source.get('line_ids',[]) and line['text'] in source['text']
             and content_line(line['text'],question)]
+
+
+def confirm_unapproved_value(question, match, sources, docs, trace):
+    """Read recorded status and retained value as a complete decision block."""
+    from work.v3.agenda_questions import decision_section
+    from work.v3.answer_meaning import DECISION, clauses
+    from work.v3.question_scope import DATE
+
+    if len(docs)!=1 or len(sources)!=1:
+        return None
+    doc,s = docs[0],sources[0]
+    if doc['meeting_id']!=s['meeting_id'] or doc['fingerprint']!=s['fingerprint']:
+        return None
+    terms=topic_terms(DATE.sub(' ',question[:match.start()]))
+    if not terms:
+        return None
+    requested=measurement_key(match)
+
+    decisions=decision_section(doc,bounded=False)
+    blocks=[sentence_block(decisions,i) for i,line in enumerate(decisions)
+            if coverage(line['text'],terms)==1 and measurement_matches(line['text'],requested)]
+    if len(blocks)!=1:
+        return None
+    block=blocks[0]
+    outcome=' '.join(line['text'] for line in block)
+    measurements={measurement_key(m) for m in re.finditer(MEASUREMENT,outcome,re.I)}
+    parts=clauses(outcome)
+    if (len(measurements)!=2 or not any(re.search(r'기존|유지',part) for part in parts)
+            or not any(coverage(part,terms)==1 and measurement_matches(part,requested) and NOT_AGREED.search(part)
+                       for part in parts)
+            or re.search(DECISION,outcome)):
+        return None
+    lines=document_lines(doc)
+    reasons=[]
+    for i,line in enumerate(lines):
+        if line['id']>=block[0]['id'] or not measurement_matches(line['text'],requested):
+            continue
+        request=sentence_block(lines,i)
+        text=' '.join(row['text'] for row in request)
+        for part in EXPLICIT_BLOCKER.finditer(text):
+            preceding=clauses(text[:part.start()])
+            if (preceding and measurement_matches(preceding[-1],requested)
+                    and re.search(r'요청|제안|달라고',preceding[-1])
+                    and coverage(preceding[-1]+' '+part[0],terms)==1 and coverage(part[0],terms)>=.5):
+                reasons.append((part[0].strip(),request))
+    if len(reasons)==1:
+        reason,proof=reasons[0]
+        s['verified_decision_note']={'text':reason,'line_ids':[line['id'] for line in proof]}
+        block=proof+block
+    intro='해당 값은 회의록에서 합의된 것으로 확인되지 않아요. 기록된 결정은 아래와 같아요.'
+    return evidence_point([(s,block)],question,intro,trace,narrow=True)
+
+
+def unassigned_owner_and_deadline(question,sources,docs,trace):
+    from work.v3.task_followups import ASSIGNMENT, UNASSIGNED, assignment_record
+
+    request=ASSIGNMENT.fullmatch(question)
+    if not request or re.search(r'각각|비교|처음|이력',question):
+        return None
+    subject=re.sub(r'^.*?(?:했으나|했지만|했는데)\s+', '', request['topic'])
+    terms=topic_terms(subject)
+    if len(terms)<2:
+        return None
+    matches=[(source,line) for source,line in original_evidence_lines(sources,docs,question)
+             if source.get('date') and coverage(line['text'],terms)==1
+             and assignment_record(line['text'])]
+    when=max((source['date'] for source,_ in matches),default='')
+    latest=[(source,line) for source,line in matches if source['date']==when]
+    if len(latest)!=1:
+        return None
+    source,line=latest[0]
+    text=line['text']
+    if not re.search(r'담당자?.{0,18}기한.{0,10}(?:미정|미지정|정하지\s*(?:못|않))',text) or not UNASSIGNED.search(text):
+        return None
+    return evidence_point([(source,[line])],question,'회의록에 기록된 제출 담당자와 기한이에요.',trace,narrow=True)
 
 
 def latest_hold_with_request(rows):

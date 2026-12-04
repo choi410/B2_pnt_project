@@ -514,9 +514,13 @@ def answer(w, question, public_history, trace=None):
         if one_line:
             system+=' 한 문장으로 답하고 제목이나 설명은 생략한다.'
     else:
+        english = bool(re.search(r'[a-zA-Z]{2,}', question) and not re.search(r'[가-힣]', question)
+                       and not re.search(r'\b(?:in|into) Korean\b', question, re.I))
+        reply_language = 'Answer in English unless the user explicitly requests another language. ' if english else '사용자가 요청한 언어로 답하며 기본은 한국어다. '
         system=(
             '너는 PNT AI다. 일반 질문의 답을 본문으로 바로 쓰고, 앞 일반 대화의 후속 질문이면 맥락을 이어간다. '
-            '사용자가 요청한 언어로 답하며 기본은 한국어다. 첫 문장에 결론을 쓰고, 일반 개념은 2~3문장으로 설명한다. '
+            +reply_language+
+            '첫 문장에 결론을 쓰고, 일반 개념은 2~3문장으로 설명한다. '
             '과학이나 기술의 이유를 물으면 직접 원인, 실제로 일어나는 과정, 관찰되는 결과를 연결해 설명한다. '
             '관련이 있어 보인다는 이유로 부수적인 현상을 주된 원인으로 덧붙이지 않는다. '
             '코드가 필요하면 가장 짧은 실행 가능한 예를 제시한다. '

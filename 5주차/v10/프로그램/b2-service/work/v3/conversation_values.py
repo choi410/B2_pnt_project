@@ -21,6 +21,11 @@ from work.v17.retrieval import document_lines
 DELIVERY = r'(?:(?:(?:신규|후속|기존)\s+)?(?:장비|설비)\s*)?(?:납품\s*일(?:자)?|납기(?:일(?:자)?)?)'
 DELIVERY_FIELD = re.compile(rf'\s*(?:[-•]\s*)?{DELIVERY}(?=$|\s|[이가은는을를의:])')
 DELIVERY_MENTION = re.compile(DELIVERY)
+ACCEPTANCE_STATUS = re.compile(
+    r'(?:(?:그럼|그러면)\s*)?(?P<test>SAT|FAT)(?:은|는|이|가|도)?\s*'
+    r'(?:(?:이미|아직)\s*)?(?:끝났|했|완료\s*(?:됐|했|되었)|실시\s*(?:됐|했))'
+    r'(?:어(?:요)?|나요|습니까|지)[?!.\s]*', re.I,
+)
 LATEST_DATE = re.compile(
     r'(?:(?:그럼|그러면)\s+)?(?:지금|현재|최종|최신)(?:은|는)?\s*(?:언제|며칠)(?:로)?\s*'
     r'(?:바뀌었|변경됐|변경되었|정해졌|확정됐|됐)(?:어(?:요)?|지|나요)[?!. ]*'
@@ -86,7 +91,11 @@ VALUE_RESTATEMENT = re.compile(
     r'(?:만|를|을)?\s*(?:(?P<english>영어로)\s*)?'
     r'(?:(?:한\s*(?:줄|문장)(?:만|로|으로)?|짧게)\s*)?(?:적어|써|알려|말해|전달해)\s*(?:줘(?:요)?|주세요)[?!. ]*'
 )
-SHORT_ENGLISH_REPLY = re.compile(r'(?:영어로(?:\s*부탁(?:해요)?)?|in\s+english(?:\s*,?\s+please)?|english\s+please)[.!?\s]*', re.I)
+SHORT_ENGLISH_REPLY = re.compile(
+    r'(?:영어로(?:\s*부탁(?:해요)?)?|in\s+english(?:\s*,?\s+please)?|english\s+please|'
+    r'(?:(?:can|could|would)\s+you\s+)?(?:say|restate|explain|put)\s+(?:that|it)\s+in\s+english'
+    r'(?:\s+in\s+one\s+sentence)?)[.!?\s]*', re.I
+)
 SCALAR_FOLLOWUP = re.compile(rf'(?:(?:그럼|그러면)\s+)?(?P<value>{NUMBER})(?:\s*(?P<unit>{UNIT}))?'
                              r'\s*(?:[?!]|(?:이야|맞아|맞지|인가요)\??)?', re.I)
 ANSWER_SUMMARY = re.compile(
@@ -255,6 +264,15 @@ def present_previous_answer(w, c, actor, question, previous, project_id=None, me
     english = bool(match and match['english'] or ENGLISH_RESTATEMENT.fullmatch(question)
                    or SHORT_ENGLISH_REPLY.fullmatch(question))
     points = result.get('points',[])
+    if english and result.get('mode')=='recorded_delivery_agreement' and not (project_id or meeting_id):
+        value=result['values'][0]
+        checked=presentation_sources(w,c,actor,result,value['sources'])
+        if not checked:
+            return None
+        context={'query':question,'project_id':value['project_id'],'project_ids':[value['project_id']]}
+        return context,{'kind':'documents','mode':VALUE_PRESENTATION,'answerable':True,'points':[],
+                        'message':f"The meeting minutes record an agreed delivery date of {value['value']}, while the contract date remains unverified.",
+                        'sources':[dict(s,exact_highlights=[line['id'] for line in lines]) for s,lines in checked]}
     if english and not match and result.get('mode')=='recorded_status' and len(points)==1:
         point = points[0]
         if message := english_status(point):
@@ -404,6 +422,27 @@ def delivery_answer(w,c,actor,question,previous=None,project_id=None,meeting_id=
     """Resolve follow-ups about a cited delivery schedule from registered minutes."""
     from work.v17.questions import corpus
     from work.v3.conversation_context import cited_topic
+    if not meeting_id and re.search(r'계약\s*상',question):
+        reader=ReadTools(w,c,actor)
+        named=policy.name_matches(reader.projects(),question)
+        if len(named)==1 and project_id in (None,named[0]['id']):
+            project=named[0]
+            wording=strip_labels(question,[project]).strip()
+            if re.fullmatch(r'(?:의\s*)?계약\s*상\s*(?:장비\s*)?납품일(?:은|이|을)?\s*'
+                            r'(?:언제(?:야|인가요)?|알려\s*(?:줘(?:요)?|주세요))[?!.\s]*',wording):
+                snapshot=delivery_snapshot(reader.meetings([project['id']]))
+                if snapshot:
+                    doc,line,value,_=snapshot
+                    source=source_for(doc,project,'S1',[line])
+                    source['exact_highlights']=source['line_ids']
+                    day=value.isoformat()
+                    return ({'query':question,'project_id':project['id'],'project_ids':[project['id']],
+                             'label':project['name'],'subject':'장비 납품일'},
+                            {'kind':'documents','mode':'recorded_delivery_agreement','answerable':True,
+                             'message':f'회의록에서 납품일을 {day}로 합의한 기록을 찾았어요. 계약서 기준 납품일은 확인되지 않았어요.',
+                             'points':[],'sources':[source],
+                             'values':[{'project_id':project['id'],'title':'장비 납품일','value':day,
+                                        'since':doc['date'],'sources':['S1']}]})
     from work.v3.content_query import CAUSAL_WORDING
 
     latest, reason = LATEST_DATE.fullmatch(question), CHANGE_REASON.fullmatch(question)
@@ -652,8 +691,13 @@ def historical_value_reason(w,c,actor,question,past,projects,project_id=None,mee
 
 CHANGE_REQUEST_VALUE = re.compile(
     r'(?:에서|의)?\s*(?:고객(?:사)?[이가]\s*)?(?:변경을\s*)?요청한\s+'
-    r'(?P<field>[가-힣][가-힣\s]{1,30}?)(?:은|는|이|가)\s*'
-    r'얼마(?:야|였어(?:요)?|였나요|인가요)[?!.\s]*'
+    r'(?P<field>[가-힣][가-힣\s]{1,30}?)'
+    r'(?:(?:은|는|이|가)\s*얼마(?:야|였어(?:요)?|였나요|인가요)'
+    r'|\s*(?:값|수치)(?:을|를|만)?\s*(?:알려|보여)\s*(?:줘(?:요)?|주세요))[?!.\s]*'
+)
+REQUEST_BACKGROUND = re.compile(
+    r'(?<=[.!?])\s*(?:우리\s*)?(?:기존|이전|종전)\s*(?:기준(?:값)?|합의값)(?:이랑|과|와)\s*'
+    r'헷갈(?:리네|려(?:요)?|립니다)[.!?\s]*$'
 )
 HOLD_REASON_FOLLOWUP = re.compile(
     r'(?:(?:그럼|그러면)\s*)?(?:왜\s*(?:그\s*)?(?:변경안|요청|제안)(?:이|가|은|는)?\s*'
@@ -663,9 +707,9 @@ HOLD_REASON_FOLLOWUP = re.compile(
 )
 REQUEST_LINE = re.compile(r'요청했|요청함|요청한다|달라고\s*했|제안했')
 REQUEST_MEASUREMENT = re.compile(
-    r'\d+(?:\.\d+)?\s*(?:[a-zA-Z℃°%µμ]+[23²³]?(?:/[a-zA-Z]+[23²³]?)?|개/분|초|분|시간|도|배|대|회)'
-    r'(?![a-zA-Z0-9])'
-)
+    rf'(?<![\w.,+\-−])(?P<value>{NUMBER})\s*'
+    rf'(?P<unit>{UNIT}|[a-zA-Z℃°%µμ]+[23²³]?(?:/[a-zA-Z]+[23²³]?)?|개/분|초|분|시간|배|대|회)'
+    r'(?![a-zA-Z0-9/])',re.I)
 HOLD_DECISION = re.compile(r'(?<!미)보류(?:했|하였|함|됐|되었|하기로\s*했)')
 HOLD_REASON = re.compile(r'(?:사유|이유|원인)(?:은|는|\s*[:：])\s*[^.!?。\n]{3,170}')
 AGENDA = re.compile(r'^\s*(?:\d+[.)]\s+|#{1,4}\s+)')
@@ -678,10 +722,11 @@ VALUE_REFERENCE = re.compile(
     rf'(?:(?:지금|현재)\s*(?:적용(?:하고\s*있|하)는|쓰는|사용하는)\s*{VALUE_TARGET}'
     rf'|(?:(?:아까|앞서|전에|지난번|어제)\s*(?:(?:말|얘기|확인)한\s*)?|'
     rf'(?:요청|합의|확정)(?:했|하였)던\s*){VALUE_TARGET}'
-    rf'|그\s*(?:값|수치|숫자)|그거|바꾸기로\s*했던\s*(?:게|값)|'
+    rf'|그\s*(?:값|수치|숫자)|그거|그(?:거|것)\s*(?:최종|지금|현재|기존)\s*(?:값|수치|숫자)|'
+    rf'바꾸기로\s*했던\s*(?:게|값)|'
     rf'그\s*(?:설비|장비)(?:는|가)?\s*어떤\s*값으로)'
     rf'(?:은|는|이|가|을|를)?\s*(?:(?:지금|현재)\s*)?'
-    rf'(?:{VALUE_ASK}|정했(?:어|지|나요))?[?!.\s]*'
+    rf'(?:{VALUE_ASK}|정했(?:어|지|나요)|좀)?[?!.\s]*'
 )
 PENDING_REQUESTS = re.compile(
     r'(?:(?:아직\s*)?결론(?:이|은)?\s*(?:안\s*난|나지\s*않은)|'
@@ -732,6 +777,25 @@ def _record_clarification(question, message):
             {'kind':'clarification','answerable':False,'message':message,'points':[],'sources':[]})
 
 
+def acceptance_status(w,c,actor,question,previous,project_id=None,meeting_id=None):
+    match=ACCEPTANCE_STATUS.fullmatch(question)
+    if not match or meeting_id:
+        return None
+    from work.v3.chat_state import memory
+    prior=memory(w,c,actor,previous)
+    ids=[project_id] if project_id else prior.get('project_ids',[])
+    test=match['test'].upper()
+    if len(ids)!=1:
+        return _record_clarification(question,f'어느 프로젝트의 {test} 진행 여부를 확인할까요?')
+    projects=ReadTools(w,c,actor).projects(ids)
+    if not projects:
+        return _record_clarification(question,f'어느 프로젝트의 {test} 진행 여부를 확인할까요?')
+    result=completion_answer(w,c,projects,f'{test} 완료됐어요?',{})
+    if not result['answerable']:
+        result['message']=f'조회한 회의록에서 {test} 실시 여부를 확인할 수 있는 기록을 찾지 못했어요.'
+    return {'query':question,'project_ids':ids,'project_id':ids[0],'label':projects[0]['name']},result
+
+
 def _request_matches(reader,ids,field):
     candidates=[]
     for doc in reader.meetings(ids):
@@ -739,9 +803,64 @@ def _request_matches(reader,ids,field):
             text=line['text']
             if (compact(field) in compact(text) and ('고객' in text or '[고객사]' in text)
                     and REQUEST_LINE.search(text) and not re.search(r'요청하지\s*않|요청\s*여부',text)
-                    and len(REQUEST_MEASUREMENT.findall(text))==1):
+                    and request_amount(text) is not None):
                 candidates.append((doc,line))
     return candidates
+
+
+def request_amount(text):
+    amounts=list(REQUEST_MEASUREMENT.finditer(text))
+    if len(amounts)==1:
+        return measurement_key(amounts[0])
+    if len(amounts)==2 and re.fullmatch(r'\s*에서\s*',text[amounts[0].end():amounts[1].start()]):
+        if re.match(r'\s*(?:으로|로)\s*(?:올려|높여|낮춰|줄여|변경해|바꿔)',text[amounts[1].end():]):
+            return measurement_key(amounts[1])
+    return None
+
+
+REQUEST_OUTCOME = re.compile(
+    r'(?:(?:그럼|그러면|그\s*후에|이후에|나중에)\s*)?'
+    r'(?:그\s*)?(?:요청|변경안)(?:은|는|이|가)?\s*(?:결국\s*)?'
+    r'어떻게\s*(?:정리|처리|결정)(?:됐|되었)(?:어(?:요)?|지|나요)[?!.\s]*'
+)
+
+
+def requested_change_outcome(reader,question,focus):
+    pid=focus['project_id']
+    try:
+        project=reader.projects([pid])[0]
+        original=reader.original(focus['meeting_id'],fingerprint=focus['fingerprint'],line_ids=[focus['line_id']])
+    except HTTPException:
+        return _record_clarification(question,'앞선 변경 요청의 원문을 다시 조회해 주세요.')
+    amount=request_amount(original['lines'][0]['text'])
+    if amount is None:
+        return _record_clarification(question,'어떤 변경 요청의 결과를 볼까요?')
+    events,meetings=reader.changes([pid])
+    candidates=[]
+    outcome_words={'확정':r'합의했|합의하였|확정했|확정됐|하기로\s*합의',
+                   '철회':r'철회했|철회하였|취소했', '보류':HOLD_DECISION.pattern}
+    for event in events:
+        state=event['business_state']
+        if (compact(event['title'])!=compact(focus['field']) or state not in outcome_words
+                or not any(measurement_key(m)==amount for m in REQUEST_MEASUREMENT.finditer(event.get('after','')))):
+            continue
+        source=policy.event_source(event,meetings.get(event['meeting_id']),project)
+        if (source and source['date']>=original['date']
+                and any(measurement_key(m)==amount for m in REQUEST_MEASUREMENT.finditer(source['text']))
+                and re.search(outcome_words[state],source['text'])):
+            candidates.append((source['date'],source))
+    context={'query':question,'project_id':pid,'project_ids':[pid],'subject':focus['field'],
+             'label':project['name']+' · '+focus['field'],'requested_change':focus}
+    if not candidates:
+        return context,{'kind':'documents','answerable':False,'points':[],'sources':[],
+                        'message':'같은 변경 요청의 후속 결정 기록을 확인하지 못했어요.'}
+    latest=max(day for day,_ in candidates)
+    sources=[dict(source,id=f'S{i}',exact_highlights=source['line_ids'])
+             for i,source in enumerate((s for day,s in candidates if day==latest),1)]
+    return context,{'kind':'documents','mode':'requested_change_outcome','answerable':True,
+                    'message':'같은 변경 요청의 가장 최근 결정 기록이에요.','sources':sources,
+                    'points':[{'text':s['text'],'project_id':pid,'project_name':project['name'],
+                               'sources':[s['id']]} for s in sources]}
 
 
 def requested_change_conversation(w,c,actor,question,previous,projects,project_id=None,meeting_id=None):
@@ -749,6 +868,11 @@ def requested_change_conversation(w,c,actor,question,previous,projects,project_i
     if meeting_id:
         return None
     reader=ReadTools(w,c,actor)
+    if REQUEST_OUTCOME.fullmatch(question):
+        focus=(previous or {}).get('context',{}).get('requested_change')
+        if not focus or project_id not in (None,focus['project_id']):
+            return _record_clarification(question,'어느 프로젝트의 어떤 변경 요청 결과를 볼까요?')
+        return requested_change_outcome(reader,question,focus)
     if HOLD_REASON_FOLLOWUP.fullmatch(question):
         clarify='어느 프로젝트의 어떤 변경안이 보류된 이유를 볼까요?'
         focus=(previous or {}).get('context',{}).get('requested_change')
@@ -799,7 +923,7 @@ def requested_change_conversation(w,c,actor,question,previous,projects,project_i
         if len(ids)!=1 or project_id not in (None,ids[0]):
             return None
         project=reader.projects(ids)[0]
-        match=CHANGE_REQUEST_VALUE.fullmatch(strip_labels(question,[project]).strip())
+        match=CHANGE_REQUEST_VALUE.fullmatch(REQUEST_BACKGROUND.sub('',strip_labels(question,[project])).strip())
         if not match:
             return None
         field=match['field'].strip()
@@ -880,6 +1004,180 @@ def contextual_record_value(w,c,actor,question,previous,project_id=None,meeting_
     answer=policy.recorded_agreements(w,c,[project],query,scope)
     return context,answer or {'kind':'documents','answerable':False,'points':[],'sources':[],
                               'message':f"'{project['name']}'의 회의록에서 {field}의 확인된 합의값을 찾지 못했어요."}
+
+
+HISTORICAL_CUTOFF = re.compile(
+    rf'(?:(?:그럼|그러면)\s*)?(?P<date>{DATE.pattern})\s*(?:기준(?:에는?|으로는?|으론)?|에는)[?!.\s]*'
+)
+DATED_REQUEST_VALUE = re.compile(
+    r'(?:그때|당시)\s*(?:고객(?:사)?(?:이|가|은|는)\s*)?'
+    r'(?:원했던|요청한)\s*(?:값|숫자|수치)(?:만|은|을)?\s*(?:알려|보여)\s*(?:줘(?:요)?|주세요)[?!.\s]*'
+)
+
+
+def historical_agreement_followup(w,c,actor,question,previous,project_id=None,meeting_id=None):
+    cutoff = HISTORICAL_CUTOFF.fullmatch(question)
+    requested = DATED_REQUEST_VALUE.fullmatch(question)
+    if meeting_id or not previous or not (cutoff or requested):
+        return None
+    from work.v3.conversation_context import cited_topic
+    from work.v3.chat_state import memory
+    from work.v3.question_scope import in_scope
+
+    reader=ReadTools(w,c,actor)
+    prior=previous.get('job',{}).get('result',{})
+    source_projects={source['project_id'] for source in prior.get('sources',[])}
+    if not prior.get('answerable') or len(source_projects)!=1:
+        return None
+    pid=next(iter(source_projects))
+    if project_id not in (None,pid):
+        return None
+    project=reader.projects([pid])[0]
+    docs=reader.meetings([pid])
+    old=memory(w,c,actor,previous)
+    matched=matching_titles(w,c,pid,old.get('subject') or strip_labels(previous['question'],[project]))
+    if len(matched)!=1:
+        return None
+    field=matched[0]
+    if not cited_topic(field,prior,docs):
+        return None
+    canonical=field+'는 얼마야?'
+    scope=plan_question(cutoff['date']+' 기준 '+canonical,docs) if cutoff else old.get('time_scope',{})
+    if scope.get('message'):
+        return _record_clarification(question,scope['message'])
+    if scope.get('mode')!='as_of':
+        return None
+    context={'query':canonical,'project_id':pid,'project_ids':[pid],'subject':field,'meeting_ids':[],
+             'time_scope':scope,'label':project['name']+' · '+field,'record_followup':True}
+    if cutoff:
+        result=policy.recorded_agreements(w,c,[project],canonical,scope)
+        return context,result or {'kind':'documents','answerable':False,'points':[],'sources':[],
+                                  'message':'해당 기준일까지의 합의값을 원문에서 확인하지 못했어요.'}
+    candidates=[(doc,line) for doc,line in _request_matches(reader,[pid],field) if in_scope(doc,scope)]
+    if not candidates:
+        return context,{'kind':'documents','answerable':False,'points':[],'sources':[],
+                        'message':'해당 기준일까지의 회의록에서 이 항목의 고객 요청값을 확인하지 못했어요.'}
+    latest=max(doc['date'] for doc,_ in candidates)
+    selected=[(doc,line) for doc,line in candidates if doc['date']==latest]
+    if len(selected)!=1:
+        return _record_clarification(question,'그 날짜에 같은 항목의 요청값이 여러 건 있어요. 어느 요청인지 알려주세요.')
+    doc,line=selected[0]
+    source=source_for(doc,project,'S1',[line])
+    source['exact_highlights']=source['line_ids']
+    return context,{'kind':'documents','mode':'requested_change_value','answerable':True,
+                    'message':'해당 기준일까지 확인된 가장 최근 고객 요청값이에요.','notice':describe_scope(scope),
+                    'points':[{'text':line['text'],'project_id':pid,'project_name':project['name'],'sources':['S1']}],
+                    'sources':[source]}
+
+
+def matching_titles(w,c,pid,wording):
+    key=compact(wording)
+    if not key:
+        return []
+    titles=titles_for(w,c,pid)
+    exact=[title for title in titles if compact(title)==key]
+    return exact or [title for title in titles if compact(title) in key]
+
+
+VERIFY_AGREEMENT = re.compile(
+    rf'(?P<number>{NUMBER})(?:\s*(?P<unit>{UNIT}))?(?:은|는|이|가)?\s*'
+    r'(?:이미\s*)?(?:합의|확정|승인)(?:\s*(?:맞|됐|되었|된\s*적\s*있|\s*끝난\s*거))'
+    r'(?:습니까|나요|아요|았어요|어(?:요)?|야|지|요)[?!.\s]*$', re.I
+)
+
+
+def verify_agreement_amount(w,c,actor,question,previous,projects,project_id=None,meeting_id=None):
+    match=VERIFY_AGREEMENT.search(question)
+    if not match or meeting_id:
+        return None
+    prior=(previous or {}).get('context',{})
+    named=policy.name_matches(projects,question[:match.start()])
+    ids=[p['id'] for p in named] or ([project_id] if project_id else prior.get('project_ids',[]))
+    if len(ids)!=1 or project_id not in (None,ids[0]):
+        return None
+    reader=ReadTools(w,c,actor)
+    pid=ids[0]
+    project=reader.projects(ids)[0]
+    leading=strip_labels(question[:match.start()],[project])
+    leading=re.sub(r'\bslit(?:ting)?\s+width\b','절단 폭',leading,flags=re.I).strip()
+    titles=matching_titles(w,c,pid,leading)
+    if not titles and compact(leading) in ('','그럼','그러면'):
+        titles=matching_titles(w,c,pid,prior.get('subject',''))
+    events,meetings=reader.changes(ids)
+    number,unit=match.group('number','unit')
+    measured=MEASUREMENT_TERM.fullmatch(number+' '+unit) if unit else None
+    if unit and not measured:
+        return None
+    expected=measurement_key(measured) if measured else None
+    def supports(text):
+        return (measurement_matches(text,expected) if expected
+                else any(amount['value']==number for amount in MEASUREMENT_TERM.finditer(text)))
+
+    continuing=not named and compact(leading) in ('','그럼','그러면')
+    scope=prior.get('time_scope',{}) if continuing else {}
+    from work.v3.question_scope import in_scope
+    from work.v3.answer_meaning import clauses
+    if not titles and named and compact(leading) in ('','은','는','이','가','의') and unit:
+        titles=list(dict.fromkeys(event['title'] for event in events
+                                  if supports(event.get('after','')) and policy.event_source(
+                                      event,meetings.get(event['meeting_id']),project)))
+    if not titles and named and compact(leading) in ('','은','는','이','가','의') and unit:
+        proof=unagreed_amount_original(reader,project,supports)
+        if proof:
+            doc,line=proof
+            source=source_for(doc,project,'S1',[line])
+            source['exact_highlights']=source['line_ids']
+            return ({'query':question,'project_id':pid,'project_ids':ids,'label':project['name']},
+                    {'kind':'documents','mode':'recorded_agreement_check','answerable':True,
+                     'message':'그 값의 합의 여부를 직접 언급한 원문이에요.',
+                     'points':[{'text':line['text'],'project_name':project['name'],'project_id':pid,'sources':['S1']}],
+                     'sources':[source]})
+    if len(titles)!=1:
+        return _record_clarification(question,'어떤 항목의 합의 여부를 확인할까요?')
+    field=titles[0]
+    state_re={'확정':r'합의했|합의하였|확정했|확정됐|하기로\s*합의|승인했',
+              '보류':HOLD_DECISION.pattern,'철회':r'철회했|취소했','요청':REQUEST_LINE.pattern}
+    denial=r'(?:합의|확정|승인)(?:하지\s*않|되지\s*않|하지\s*못|되지\s*못)|미합의|미확정'
+    candidates=[]
+    for event in events:
+        state=event['business_state']
+        if event['title']!=field or state not in state_re or not supports(event.get('after','')):
+            continue
+        source=policy.event_source(event,meetings.get(event['meeting_id']),project)
+        if source and in_scope(source,scope) and any(supports(clause) and (
+                state=='요청' and re.search(denial,clause)
+                or re.search(state_re[state],clause) and not re.search(r'하지\s*않|되지\s*않|않기로',clause)
+            ) for clause in clauses(source['text'])):
+            candidates.append((state,source))
+    context={'query':question,'project_id':pid,'project_ids':ids,'subject':field,'time_scope':scope,
+             'label':project['name']+' · '+field,'record_followup':True}
+    if not candidates:
+        return context,{'kind':'documents','answerable':False,'points':[],'sources':[],
+                        'message':'조회한 변경 기록에서 그 값의 합의 여부를 확인하지 못했어요.'}
+    states={'요청':0,'보류':1,'확정':2,'철회':3}
+    candidates.sort(key=lambda pair:(pair[1]['date'],states[pair[0]]),reverse=True)
+    sources=[dict(source,id=f'S{i}',exact_highlights=source['line_ids'])
+             for i,(_,source) in enumerate(candidates[:5],1)]
+    return context,{'kind':'documents','mode':'recorded_agreement_check','answerable':True,
+                    'message':'해당 값에 관해 변경 기록과 회의록 원문에서 확인한 내용이에요.',
+                    'points':[{'text':f"{s['date']} {s['text']}",'project_name':project['name'],
+                               'project_id':pid,'sources':[s['id']]} for s in sources],
+                    'sources':sources}
+
+
+def unagreed_amount_original(reader,project,supports):
+    """A project-wide amount may identify a pending item only if it occurs once."""
+    rows=[(doc,line) for doc in reader.meetings([project['id']]) for line in document_lines(doc)
+          if supports(line['text'])]
+    if len(rows)!=1:
+        return None
+    doc,line=rows[0]
+    if len(list(MEASUREMENT_TERM.finditer(line['text'])))!=1:
+        return None
+    if re.search(r'(?:합의|확정|승인)(?:하지\s*않|되지\s*않|하지\s*못|되지\s*못)|미합의|미확정',
+                 line['text']):
+        return doc,line
+    return None
 
 
 def lookup(w,c,project,ref):

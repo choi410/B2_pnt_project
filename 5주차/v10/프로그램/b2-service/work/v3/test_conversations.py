@@ -8,6 +8,36 @@ from work.v17 import questions
 from work.v17.retrieval import registered_document
 
 
+def test_company_project_inventory_resets_context_and_keeps_permissions(client):
+    from work.v3.test_questions_trash import project
+
+    c,_=client
+    first=project(c,'해솔 컨베이어')
+    second=project(c,'샛별 검사기')
+    hidden=project(c,'제한 장비')
+    with w.connect() as db:
+        w.save(db,'project',dict(hidden,pm='team1',members=['team1']))
+    c.post('/api/demo-login',json={'username':'team2'}).raise_for_status()
+    previous=send(c,'해솔 프로젝트만 보여줘')
+    for wording in ('우리 피엔티 프로젝트 뭐 있지?', '피엔티 프로젝트 뭐 있지?',
+                    'P.N.T. 회의록 말고 프로젝트 전체 목록 보여줘',
+                    '피엔티 project 뭐 있어?', 'What projects do we have at PNT?'):
+        result=send(c,wording,cid=previous['id'])['messages'][-1]['result']
+        assert result['mode']=='project_list'
+        assert {p['id'] for p in result['projects']}=={first['id'],second['id']}
+    result=send(c,'How many PNT projects are registered?')['messages'][-1]['result']
+    assert result['mode']=='count' and result['count']==2
+
+
+def test_company_project_inventory_does_not_remove_named_or_content_conditions():
+    from work.v3.query_intent import workspace_project_query
+
+    for wording in ('피엔티산업 프로젝트 목록', '피엔티 고객사 프로젝트 목록',
+                    '피엔티 코팅 프로젝트 목록', 'PNT 프로젝트 PM 누구야?',
+                    '피엔티 프로젝트 중 800 mm로 합의한 곳', 'PNT projects due tomorrow'):
+        assert workspace_project_query(wording) is None
+
+
 def test_unknown_customer_with_shared_equipment_asks_for_name(client):
     from work.v3.test_questions_trash import project
     c,_ = client

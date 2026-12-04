@@ -22,7 +22,9 @@ DATE_TOKEN = (r'(?:20\d{2}\s*년\s*)?\d{1,2}\s*월(?:\s*\d{1,2}\s*일)?|'
               + query_intent.RELATIVE_PERIOD + '|' + SAME_MONTH)
 OTHER = r'(?:다른|나머지|그\s*외|그\s*밖의)\s*(?:프로젝트|데)'
 EXCLUDE_PROJECT = r'말고|빼(?:고|\s*줘|\s*주세요)|제외'
-RESULT_SUBSET_PREFIX = re.compile(r'^\s*(?:여기서|거기서|[그이]\s*중(?:에서|에)?)\s*')
+RESULT_SUBSET_PREFIX = re.compile(
+    r'^\s*(?:여기서|거기서|[그이]\s*중(?:에서|에)?|그\s*(?:몇|[두세네]|\d+)\s*(?:회의(?:록)?|건)\s*중)\s*'
+)
 MEETING_FREQUENCY = re.compile(
     r'몇(?:번|차례|회)(?:이나|나)?(?:회의(?:를)?)?'
     r'(?:모인|모였|열린|열렸|열었|개최한|개최했|한|했)'
@@ -31,6 +33,12 @@ MEETING_FREQUENCY = re.compile(
 MEETING_COUNT_REQUEST = re.compile(r'몇\s*(?:건|개)\s*인지\s*(?:확인해|봐|알려)\s*(?:줘|주세요)?[?.!\s]*$')
 MEETING_LIST_REQUEST = re.compile(
     r'(?:무슨|어떤)\s*회의(?:록)?\s*(?:였는데|였어|였지|(?:가\s*)?있었어|(?:가\s*)?있었지)[?.!\s]*$')
+PROJECT_MEETING_LIST = re.compile(
+    r'^(?P<project>[^.?!]{2,60}?)\s*(?:건|프로젝트)만\s*(?:보고\s*있|확인하고\s*있)(?:어요|습니다)\s*[.!]\s*'
+    r'(?:[^.?!]{0,45}?(?:는데|려고)\s+)?(?:그|해당)\s*프로젝트(?:의)?\s*'
+    r'회의록(?:을|를)?\s*최신\s*순(?:으로)?\s*(?P<limit>[한두세네]|[1-9]\d?)\s*건(?:만|을)?\s*'
+    r'(?:뽑아|보여|찾아|정리해)\s*줄\s*수\s*있(?:어(?:요)?|을까요)[?!.\s]*'
+)
 WORDS = '''회의록 회의 기록 프로젝트 월별로 월별 달별로 달별 프로젝트별로 프로젝트별 표로 표형식으로 목록으로 목록 리스트 형식으로
  정리해줘 정리해서 묶어줘 모아줘 모아서 찾아줘 찾아주세요 찾아줄래 검색해줘 보여줘 보여주세요 보여줄래 알려줘 알려주세요 확인해줘 조회해줘 조회
  기준으로 기준 등록일 회의일 생성일 등록된 등록한 등록 업로드한 업로드된 업로드 올라온 올린 한 했던 열린 개최한
@@ -126,10 +134,16 @@ def date_scope(w, c, projects, intent, changes, previous):
     return {k:result.get(k) for k in ('mode','start','end')}, result.get('message','')
 
 
-def resolve(w,c,actor,question,previous=None,project_id=None,meeting_id=None):
+def resolve(w,c,actor,question,previous=None,project_id=None,meeting_id=None,*,portfolio=False):
     if meeting_id:return None
     projects=available_projects(w,c,actor); by_id={p['id']:p for p in projects}
     if project_id:w.project(c,project_id,actor)
+    if listing:=PROJECT_MEETING_LIST.fullmatch(question):
+        matched=name_matches(projects,listing['project']+' 프로젝트')
+        if len(matched)==1 and project_id in (None,matched[0]['id']):
+            limit=listing['limit']
+            limit={'한':1,'두':2,'세':3,'네':4}.get(limit,limit)
+            return resolve(w,c,actor,f'회의록 최신순 {limit}건 목록',project_id=matched[0]['id'])
     old=(previous or {}).get('context',{})
     prior=deepcopy(old.get('retrieval_plan'))
     if not prior and (previous or {}).get('job',{}).get('result',{}).get('kind')=='clarification':
@@ -146,10 +160,10 @@ def resolve(w,c,actor,question,previous=None,project_id=None,meeting_id=None):
         prior=deepcopy(prior or old.get('last_retrieval_plan'))
     # Explicit reference transfers the complete lookup result into content
     # retrieval, regardless of UI pagination. Never seed facts from AI prose.
-    refers=bool(re.match(r'\s*(?:거기서|여기서|그\s*중|이\s*중|그\s*회의들(?:에서)?|그\s*결과)',question))
+    result_prefix=RESULT_SUBSET_PREFIX.match(question) or re.match(r'\s*(?:그\s*회의들(?:에서)?|그\s*결과)',question)
     open_first=bool(re.search(r'(?:첫|가장\s*오래된)\s*회의(?:록)?\s*(?:의\s*)?원문',question))
     content_ref=bool(re.search(r'내용|요약|핵심|안건|원문|근거|납기|납품|속도|합의|보류|담당|미정|변경|비용|용량|결정|얘기',question))
-    if prior and refers and content_ref:
+    if prior and result_prefix and content_ref:
         snapshot=execute(w,c,actor,{'retrieval_plan':prior,'label':''})
         docs=snapshot.get('sources',[])
         if not docs and prior['intent']['operation']=='count':
@@ -161,18 +175,33 @@ def resolve(w,c,actor,question,previous=None,project_id=None,meeting_id=None):
             chosen_date=select((s['date'] for s in dated),default=None)
             docs=[s for s in dated if s['date']==chosen_date]
         ids=list(dict.fromkeys(s['project_id'] for s in docs));mids=list(dict.fromkeys(s['meeting_id'] for s in docs))
-        query=re.sub(r'^\s*(?:거기서|여기서|그\s*중(?:에)?|이\s*중(?:에)?|그\s*회의들(?:에서)?|그\s*결과)', '',question).strip()
+        query=question[result_prefix.end():].strip()
+        wants_summary=bool(delta['direction'] and re.search(r'요약|핵심.*정리',query))
+        if wants_summary and prior['intent'].get('limit') is not None:
+            query='선택한 회의록 핵심 요약'
         if open_first:query='선택한 회의록 원문 전체 보기'
         elif re.search(r'얘기\s*있는|언급된|나온',question) and not re.search(r'얼마|왜|요약',question):
             query=re.sub(r'얘기\s*있는\s*(?:거|것)|언급된|나온','',query).strip()+' 회의록 찾아줘'
         context={'query':query,'project_id':ids[0] if len(ids)==1 else None,'project_ids':ids,'meeting_ids':mids,
             'time_scope':{'mode':'current','start':None,'end':None},'scope_override':True,'subject':'',
             'label':f'앞선 조회 결과 {len(mids)}건 안에서 · 원문 기준','last_retrieval_plan':prior}
+        if wants_summary and len(mids)==1:
+            context['summarize_selected_result']='overview' if prior['intent'].get('limit') is not None else 'decisions'
         if not mids:context.update(clarify='앞선 조회 결과에 현재 열람할 수 있는 회의록이 없습니다.',empty_result=True)
         elif (open_first or delta['direction']) and len(mids)>1:context.update(clarify='같은 기준 날짜의 회의록이 여러 개입니다. 회의록을 선택해 주세요.',meetings=[{'id':s['meeting_id'],'title':s['title'],'date':s.get('date')} for s in docs])
         return context
     # Resolve a referenced month via date_scope, separately from the operation.
     basic=metadata_plan(re.sub(SAME_MONTH, ' ', question), projects)
+    if not basic and meeting_context:
+        title_lookup=re.fullmatch(
+            rf'\s*(?P<date>{DATE_TOKEN}|\d{{1,2}}/\d{{1,2}})\s*(?:에는?|의)?\s*(?P<registered>기록된|열린|한|등록한|등록된)?\s*'
+            r'회의(?:록)?\s*(?:의\s*)?제목(?:만|을)?\s*(?:(?:보여|알려)\s*(?:줘|주세요))?[?!.\s]*',
+            question)
+        if title_lookup:
+            basis='등록일 ' if title_lookup['registered'] in ('등록한','등록된') else ''
+            basic=metadata_plan(basis+'회의록 목록')
+            written_date=re.sub(r'^(\d{1,2})/(\d{1,2})$',r'\1월 \2일',title_lookup['date'])
+            delta.update(listing=True,basis=basic['basis'],dates=[written_date])
     meeting_project_lookup=bool(re.fullmatch(
         rf'\s*(?:{DATE_TOKEN})\s*(?:에|에는)?\s*(?:한|했던|열린|개최한)\s*회의(?:록)?(?:는|가)?'
         r'\s*(?:어느|어떤|무슨)\s*프로젝트(?:야|인가요|예요|지)?[?!.\s]*',question))
@@ -182,7 +211,8 @@ def resolve(w,c,actor,question,previous=None,project_id=None,meeting_id=None):
     if not basic and subset_prefix and prior and prior['intent']['entity'] == 'meeting':
         # The previous result supplies the omitted entity in '그중 마지막 건'.
         # The same parser still has to validate the requested operation.
-        followup = metadata_plan('회의록 ' + question[subset_prefix.end():], projects)
+        lookup=question[subset_prefix.end():]
+        followup = metadata_plan(lookup if '회의록' in lookup else '회의록 ' + lookup, projects)
         if followup and followup['operation'] == 'rank':
             basic = followup
     if not prior and delta['content_reference'] and delta['listing'] and not delta['residual'] and old.get('query'):
@@ -215,7 +245,7 @@ def resolve(w,c,actor,question,previous=None,project_id=None,meeting_id=None):
         return context
     # Existing project ranking and content exploration have their own plans.
     # '전체 프로젝트에서' changes scope, not the requested entity.
-    if basic and basic['entity']=='project':
+    if basic and basic['entity']=='project' and not portfolio:
         if prior and (delta['all_projects'] or delta['other'] or delta['exclude']):basic=None
         else:return None
     if not prior and re.search(r'(?:그|이)\s*프로젝트',question):return None

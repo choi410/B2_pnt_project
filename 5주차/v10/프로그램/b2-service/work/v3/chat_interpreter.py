@@ -23,6 +23,7 @@ RECORD_MANAGEMENT_REQUEST = re.compile(
 )
 RECORD_MANAGEMENT_HELP = re.compile(
     r'(?P<record>프로젝트|회의록)(?:은|는|을|를|의)?\s*'
+    r'(?:(?:제|제가|내가)\s*)?(?:잘못\s*(?:등록했|올렸|만들었)(?:는데|어요[.!]?|습니다[.!]?)\s*[,，]?\s*)?'
     r'(?:(?:어디서|어떻게)\s*(?P<verb>삭제|복원|복구)\s*(?:해(?:요|야\s*돼)?|하나요|하면\s*돼|하죠|합니까)'
     r'|(?P<noun>삭제|복원|복구)(?:는|를)?\s*(?:(?:어디서|어떻게)\s*(?:해(?:요|야\s*돼)?|하나요|하면\s*돼|하죠|합니까)|방법(?:이\s*뭐야|\s*알려\s*줘(?:요)?|을\s*알려\s*주세요)?))'
     r'[.!?\s]*'
@@ -308,7 +309,7 @@ def record_management_response(question, *, english=False):
                if english else '권한이 있는 계정으로 회의록 상세 화면에서 ‘삭제’를 누르세요.')
     prefix=('You can manage these records in the app. ' if english else f'AI 채팅에서 {record}의 삭제나 복원을 직접 실행할 수 없어요. ')
     message=guide if help_request else prefix+guide
-    return {**clarification(message), 'mode': 'unsupported_action'}
+    return {**clarification(message), 'mode': 'unsupported_action', 'answerable':bool(help_request)}
 
 
 def english_restatement(question, last_turn):

@@ -171,11 +171,26 @@ def resolve_question(w, c, actor, question, previous=None, project_id=None, meet
     from work.v3.conversation_context import resolve,field_project,NEW_TOPIC
     from work.v3 import conversation_followups as followups
     from work.v3 import dialogue_plan
-    from work.v3.query_intent import metadata_plan
+    from work.v3.query_intent import metadata_plan, normalize, workspace_project_query
     from work.v3.chat_state import point_focus,memory
     if NEW_TOPIC.match(question):
         previous=None
         question=NEW_TOPIC.sub('',question,count=1)
+    if meeting_id and re.fullmatch(
+        r'(?:(?:이|그|선택한)\s*)?회의록\s*(?:의\s*)?원문(?:을)?\s*(?:전체\s*)?'
+        r'(?:보기|보여\s*(?:줘(?:요)?|주세요))[?!.\s]*', question
+    ):
+        return resolve(w,c,actor,'선택한 회의록 원문 전체 보기',previous,project_id,meeting_id)
+    projects=followups.available_projects(w,c,actor)
+    if not meeting_id and (query:=workspace_project_query(question)):
+        # An actual registered title takes precedence over the organization name.
+        named=policy.name_matches(projects,question)
+        if not any(normalize(p['name']) in normalize(question) for p in named):
+            context=dialogue_plan.resolve(w,c,actor,query,portfolio=True)
+            if context:
+                if re.search(r'진행\s*(?:중인|하는)',question):
+                    context['label']+=' · 등록 프로젝트 기준이며 현재 진행 여부는 확인되지 않음'
+                return context
     exclusion=followups.named_exclusions(w,c,actor,question,project_id,meeting_id)
     if exclusion is not None:
         return exclusion
@@ -190,7 +205,7 @@ def resolve_question(w, c, actor, question, previous=None, project_id=None, meet
         return {'query':question,'project_id':ids[0] if len(ids)==1 else None,'project_ids':ids,
                 'subject':'','time_scope':prior.get('time_scope',{}),'meeting_ids':[],'label':'선택한 답변 항목',
                 'point_followup':True,**({'clarify':focus['error']} if focus.get('error') else {})}
-    explicit=metadata_plan(question,followups.available_projects(w,c,actor))
+    explicit=metadata_plan(question,projects)
     if explicit and explicit['entity']=='project' and not (previous and re.search(r'(?:이|그)\s*프로젝트|프로젝트\s*(?:에서|로|도)|전부에서는',question)):
         return resolve(w,c,actor,question,previous,project_id,meeting_id)
     # A validated meeting lookup takes precedence over an inferred follow-up
@@ -296,9 +311,10 @@ def build_router(w, question_router):
                     raise HTTPException(409, '이 대화의 답변이 끝나면 이어서 질문해 주세요.')
                 from work.v3 import chat_interpreter as language, general_chat, similar_cases
                 from work.v3.conversation_values import (
-                    VALUE_PRESENTATION, contextual_record_value, historical_value_reason, pending_change_requests,
+                    VALUE_PRESENTATION, acceptance_status, contextual_record_value, historical_agreement_followup,
+                    historical_value_reason, pending_change_requests,
                     lookup_status_in_english, present_previous_answer,
-                    requested_change_conversation, scalar_followup,
+                    requested_change_conversation, scalar_followup, verify_agreement_amount,
                 )
                 ps=language.available(w,c,actor)
                 if past and not (body.choice_message_id or body.meeting_id):
@@ -343,6 +359,9 @@ def build_router(w, question_router):
                 if not (project_answer or capability or scope_answer or selection):
                     project_answer=lookup_status_in_english(w,c,actor,question,previous,ps,body.project_id,body.meeting_id)
                 if not (project_answer or capability or scope_answer or selection):
+                    from work.v3.project_facts import contextual_pm
+                    project_answer=contextual_pm(w,c,actor,question,previous,ps,body.project_id,body.meeting_id)
+                if not (project_answer or capability or scope_answer or selection):
                     project_answer=(project_records.price_estimate(question) or confirmed_value_projects(
                         w,c,actor,question,body.project_id,body.meeting_id))
                 if not (project_answer or capability or scope_answer):
@@ -382,7 +401,12 @@ def build_router(w, question_router):
                     elif (calculation:=general_chat.arithmetic(question)) is not None:
                         project_answer=({'query':question,'project_ids':[]},general_chat.result(calculation))
                 if not (project_answer or capability or scope_answer):
-                    project_answer=scalar_followup(w,c,actor,question,previous,body.project_id,body.meeting_id)
+                    project_answer=acceptance_status(w,c,actor,question,previous,body.project_id,body.meeting_id)
+                    project_answer=project_answer or historical_agreement_followup(
+                        w,c,actor,question,previous,body.project_id,body.meeting_id)
+                    project_answer=project_answer or verify_agreement_amount(
+                        w,c,actor,question,previous,ps,body.project_id,body.meeting_id)
+                    project_answer=project_answer or scalar_followup(w,c,actor,question,previous,body.project_id,body.meeting_id)
                     project_answer=project_answer or historical_value_reason(w,c,actor,question,query_history,ps,
                                                                               body.project_id,body.meeting_id)
                     project_answer=project_answer or requested_change_conversation(
@@ -424,7 +448,10 @@ def build_router(w, question_router):
                         w,c,actor,question,previous,body.project_id,body.meeting_id)
                     project_answer=project_answer or record_value_followup(
                         w,c,actor,question,previous,body.project_id,body.meeting_id)
-                from work.v3.term_definition import english_term, requested_term
+                from work.v3.term_definition import english_term, equipment_definition, requested_term
+                if not (capability or social or scope_answer or project_answer or body.meeting_id):
+                    if definition:=equipment_definition(question):
+                        project_answer=({'query':question,'project_ids':[]},definition)
                 term_in_english=(english_term(question,ps,in_meeting=bool(body.meeting_id))
                                  if not (capability or social or scope_answer or project_answer) else None)
                 general_question=(general_chat.workspace_explanation(question,previous,ps,body.project_id)
@@ -476,6 +503,28 @@ def build_router(w, question_router):
                     context = public_value
                 else:
                     context = scope_answer[0] if scope_answer else value_answer[0] if value_answer else resolve_question(w, c, actor, question, previous, body.project_id, body.meeting_id) if not social else deepcopy((previous or {}).get('context',{}))
+                if context.get('summarize_selected_result') and not context.get('clarify') and not value_answer:
+                    if context['summarize_selected_result']=='overview':
+                        _,summary=project_records.answer(
+                            w,c,actor,context['query'],{'mode':'project_summary','name':''},ps,
+                            context['project_id'],context['meeting_ids'][0])
+                        if summary.get('answerable'):
+                            summary.update(mode='meeting_summary',message='선택된 회의록의 핵심 내용이에요.')
+                        value_answer=(context,summary)
+                    else:
+                        from work.v3.agenda_questions import decision_section, source_fallback
+                        from work.v3.chat_tools import ReadTools
+                        from work.v3.topic_search import source_for
+                        reader=ReadTools(w,c,actor)
+                        docs=reader.meetings(context['project_ids'],meeting_ids=context['meeting_ids'])
+                        if len(docs)==1 and (decisions:=decision_section(docs[0])):
+                            project=reader.projects(context['project_ids'])[0]
+                            source=source_for(docs[0],project,'S1',decisions)
+                            source['decision_lines']=decisions
+                            points=source_fallback([source])
+                            value_answer=(context,{'kind':'documents','answerable':True,'points':points,
+                                                   'sources':[source],'message':'','answer_mode':'source_quote',
+                                                   'notice':'선택한 회의록의 결정 사항 원문을 표시했습니다.'})
                 width_resolved = search_records and not value_answer and resolve_test_width(w,c,actor,question,query_history,context)
                 scoped_question=context.get('query',question) if selection else question
                 interpret=search_records and not width_resolved and not value_answer and not context.get('change_request') and language.needs_interpreter(w,c,actor,scoped_question,context,previous)

@@ -33,6 +33,16 @@ ENGLISH_DEFINITION = re.compile(
     r'(?:뭔지|무엇인지|뜻을|의미를)\s*영어로\s*(?:간단히\s*|쉽게\s*|짧게\s*)?'
     r'(?:설명해|알려)\s*(?:줘(?:요)?|주세요)[?!.\s]*'
 )
+EQUIPMENT_DEFINITION = re.compile(
+    r'What (?:does (?P<acronym>FAT|SAT) (?:stand for|mean)|is (?P<term>FAT|SAT))\s+'
+    r'(?:in|for)\s+(?:equipment|industrial|machine|manufacturing|site|factory)(?:\s+[a-z]+)*[?!.\s]*',
+    re.I,
+)
+# Siemens SIMATIC Engineering Manual, Abbreviations, A5E53427495-AA.
+ACCEPTANCE_TERMS = {
+    'SAT': 'SAT stands for Site Acceptance Test, a test performed at the installation site to verify that the equipment meets the agreed requirements.',
+    'FAT': 'FAT stands for Factory Acceptance Test, a test performed at the manufacturer’s facility before shipment to verify that the equipment meets the agreed requirements.',
+}
 
 
 def english_term(question, projects, *, in_meeting=False):
@@ -64,6 +74,14 @@ def definition_result(term, explanation):
                 'message':f'‘{term}’의 뜻을 확실히 확인하기 어려워요. 어느 분야에서 쓰인 표현인지 알려주세요.'}
     return {'kind':'conversation','mode':'term_definition','answerable':True,'points':[],'sources':[],
             'message':explanation.strip()}
+
+
+def equipment_definition(question):
+    match = EQUIPMENT_DEFINITION.fullmatch(question.strip())
+    if match:
+        term = (match['acronym'] or match['term']).upper()
+        return definition_result(term, ACCEPTANCE_TERMS[term])
+    return None
 
 
 def known_answer(term):

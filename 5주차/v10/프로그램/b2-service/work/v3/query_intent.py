@@ -15,6 +15,14 @@ EQUIPMENT_UNIT = re.compile(
     rf'(?<![0-9a-z])(?P<number>[0-9]+)\s*호기'
     rf'(?=$|[^가-힣a-z0-9]|[은는이가을를의와과에도만]|\s*프로젝트|{ATTRIBUTE})', re.I
 )
+WORKSPACE_ORGANIZATION = r'(?:피엔티|피앤티|pnt|우리회사|저희회사|우리팀|저희팀|사내)'
+ENGLISH_PROJECTS = re.compile(
+    r'(?:whatprojects(?:dowehave(?:atpnt)?|are(?:registered|available)(?:atpnt)?)'
+    r'|(?:list|show(?:me)?)?(?:all)?(?:pnt|our)projects(?:please)?)'
+)
+ENGLISH_PROJECT_COUNT = re.compile(
+    r'howmany(?:(?:pnt|our)?projects(?:areregistered|dowehave(?:atpnt)?)|(?:pnt|our)projects)'
+)
 
 
 def equipment_units(text):
@@ -57,13 +65,37 @@ def name_key(text):
 def normalize(text):
     text = text.lower()
     for wrong, right in (('프로잭트', '프로젝트'), ('프로젝드', '프로젝트'),
-                         ('회으록', '회의록'), ('회이록', '회의록'), ('희의록', '회의록'), ('젤', '제일')):
+                         ('회으록', '회의록'), ('회이록', '회의록'), ('희의록', '회의록'),
+                         ('회의룩', '회의록'), ('몆', '몇'), ('젤', '제일')):
         text = text.replace(wrong, right)
     return text
 
 
 def compact(text):
     return re.sub(r'[^가-힣a-z0-9]', '', normalize(text))
+
+
+def workspace_project_query(question):
+    """Recognize explicit portfolio wording without swallowing named filters."""
+    q=compact(question)
+    q=re.sub(r'^(?:아)?(?:그건됐고|앞질문과별개로|별개로|그럼|그러면)', '', q)
+    if ENGLISH_PROJECT_COUNT.fullmatch(q):
+        return '전체 프로젝트 몇 개'
+    if ENGLISH_PROJECTS.fullmatch(q):
+        return '전체 프로젝트 목록'
+    org=re.match(r'^(?:우리|저희)?'+WORKSPACE_ORGANIZATION+r'(?:에서|의|에|는|은)?',q)
+    if not org:
+        return None
+    lookup=re.sub(r'^회의록(?:은|이|을)?말고','',q[org.end():])
+    lookup=re.sub(r'^projects?(?=$|[가-힣])', '프로젝트', lookup)
+    lookup=re.sub(r'^(?:지금|현재)?진행(?:중인|하는)(?=프로젝트)', '', lookup)
+    lookup=re.sub(r'있(?:지|더라|을까요)$', '있어', lookup)
+    lookup=re.sub(r'좀(?=알려줘$|알려주세요$|보여줘$|보여주세요$)', '', lookup)
+    query='전체 '+lookup
+    plan=metadata_plan(query)
+    if plan and plan['entity']=='project' and plan['operation'] in ('list','count','rank'):
+        return query
+    return None
 
 
 def unit_quantity(question):
@@ -180,13 +212,16 @@ def metadata_plan(question, projects=()):
     if re.search(CONTENT, q):
         return None
     q = re.sub(r'(몇(?:개|건))(?:인지|입니까|인가요)', r'\1', q)
+    if entity=='meeting':
+        q = re.sub(r'자료(?=몇(?:개|건)|개수|건수)', '', q)
+        q = re.sub(r'(가장|제일)(?:늦은|늦게(?:열린|한))', r'\1최근', q)
     vocabulary = '''프로젝트 회의록 중에서 중에 가운데 어떤 어떤거야 어떤건가요 무슨 뭐야 뭐지 뭔가요 뭔지 무엇인가요 무엇입니까 무엇이야 무엇인가 무엇 뭐
         알려주세요 알려줄래 알려줘 알려줄수있어 알려주시겠어요 보여주세요 보여줘 보여줄래 찾아주세요 찾아줘 검색 확인해줘 열어줘 조회 부탁해 보고싶어 보고싶어요 보고싶습니다
         생성했던 생성된 생성한 생성 등록했던 등록되어 등록돼 등록된 등록한 등록 업로드된 업로드한 업로드 올린 올라온 올렸 만든 만들어진 만들었던 생긴 추가된 추가한 추가
         생산한 생산된 착수한 시작한 첫번째 첫 처음으로 처음 먼저 오래된 초기 최신 최근에 최근 마지막으로 마지막에 마지막 나중에 나중
         제일 가장 방금 막 새로 새 이름 제목 명 목록 리스트 정렬 순서대로 순으로 순서 순 전체 모든 전부 각 별 마다 각각
         몇개나 몇개 몇건 개수 갯수 건수 총수 총 합계 개 건 만 그럼 그러면 이제 이번에는 이번엔 현재 지금 오늘 어제 그제 지난주 이번주 지난달 이번달
-        기준일 회의일 생성일 등록일 이전 이후 부터 까지 기준 시점 년 월 일 있었던 있는 있어 있나요 있니 있나 우리 저희 것 거 꺼 게 들 는 은 이 가 을 를 의 에 에서 중 그 로 한 된 으로 나 야 지 인가요 인가 입니다'''
+        기준일 회의일 생성일 등록일 이전 이후 부터 까지 기준 시점 년 월 일 있었던 있는 있어 있지 있더라 있나요 있니 있나 우리 저희 것 거 꺼 게 들 는 은 이 가 을 를 의 에 에서 중 그 로 한 된 으로 나 야 지 인가요 인가 입니다'''
     residual=re.sub('|'.join(re.escape(word) for word in sorted(set(vocabulary.split()),key=len,reverse=True)), '', q)
     residual=re.sub(r'\d+','',residual)
     if residual:return None
