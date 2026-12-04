@@ -1,0 +1,672 @@
+{
+ "meta": {
+  "name": "견고성 개발용 v1 (12건)",
+  "documents": 12,
+  "truth_items": 15,
+  "note": "모든 회사·프로젝트·수치는 가상. 개발 중 사용 가능. 숨김 30건과 내용이 다르다."
+ },
+ "documents": [
+  {
+   "id": "R01",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-09-08",
+   "title": "슬리터 종합 회의(긴 회의록)",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "현재 슬리팅 속도는 80 m/min입니다.",
+     "customer": "100 m/min까지 올릴 수 있는지 검토 부탁드립니다.",
+     "owner": "가상 설계",
+     "due": "9/22",
+     "note": ""
+    },
+    {
+     "heading": "2. 나이프 재질",
+     "pnt": "나이프 재질을 SKD11에서 초경으로 바꾸는 건 단가가 30% 올라갑니다.",
+     "customer": "단가 보고 다시 말씀드릴게요.",
+     "owner": "",
+     "due": "",
+     "note": "보류"
+    },
+    {
+     "heading": "3. 권취 코어",
+     "pnt": "권취 코어는 6인치로 확정합니다.",
+     "customer": "네, 6인치로 해 주세요. 확정합니다.",
+     "owner": "",
+     "due": "",
+     "note": "확정"
+    },
+    {
+     "heading": "4. 분진 집진",
+     "pnt": "집진 풍량은 지금 그대로 갑니다.",
+     "customer": "이상 없습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "5. 기타 확인 5",
+     "pnt": "5번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "6. 기타 확인 6",
+     "pnt": "6번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "7. 기타 확인 7",
+     "pnt": "7번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "8. 기타 확인 8",
+     "pnt": "8번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "9. 기타 확인 9",
+     "pnt": "9번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "10. 기타 확인 10",
+     "pnt": "10번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "11. 기타 확인 11",
+     "pnt": "11번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "12. 기타 확인 12",
+     "pnt": "12번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "13. 기타 확인 13",
+     "pnt": "13번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "14. 기타 확인 14",
+     "pnt": "14번 항목은 지난번과 같습니다.",
+     "customer": "네, 그대로 두세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "15. 엣지 트림 폭",
+     "pnt": "엣지 트림 폭을 5 mm에서 3 mm로 줄이는 안입니다.",
+     "customer": "3 mm로 합의합니다.",
+     "owner": "가상 설계",
+     "due": "9/30",
+     "note": "확정"
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "80 m/min",
+     "after": "100 m/min",
+     "after_accept": [
+      "100 m/min"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "나이프 재질",
+     "item_aliases": [],
+     "before": "SKD11",
+     "after": "초경",
+     "after_accept": [
+      "초경"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류"
+     ]
+    },
+    {
+     "item": "권취 코어",
+     "item_aliases": [
+      "코어"
+     ],
+     "before": "",
+     "after": "6인치",
+     "after_accept": [
+      "6인치"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "엣지 트림 폭",
+     "item_aliases": [
+      "트림 폭"
+     ],
+     "before": "5 mm",
+     "after": "3 mm",
+     "after_accept": [
+      "3 mm"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "긴 회의록",
+    "변경 없는 안건이 섞임"
+   ],
+   "expect_check": "긴 회의록: 뒤쪽 안건(15번)을 놓치면 확인 필요로 보여야 함"
+  },
+  {
+   "id": "R02",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-09-22",
+   "title": "슬리터 사양(한 칸에 여러 안건)",
+   "topics": [
+    {
+     "heading": "1. 속도·장력·코어 일괄",
+     "pnt": "슬리팅 속도는 90 m/min으로, 권취 장력은 25 N에서 28 N으로, 코어는 그대로 6인치로 가겠습니다.",
+     "customer": "속도 90은 좋습니다. 장력 28도 동의합니다.",
+     "owner": "가상 설계",
+     "due": "10/06",
+     "note": "확정"
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "80 m/min",
+     "after": "90 m/min",
+     "after_accept": [
+      "90 m/min"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "권취 장력",
+     "item_aliases": [
+      "장력"
+     ],
+     "before": "25 N",
+     "after": "28 N",
+     "after_accept": [
+      "28 N"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [
+    {
+     "item": "권취 코어",
+     "after": "6인치"
+    }
+   ],
+   "tags": [
+    "한 칸에 여러 안건",
+    "변경 없는 값이 섞임"
+   ]
+  },
+  {
+   "id": "R03",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-10-06",
+   "title": "슬리터 확인(오타·약어)",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 스피드",
+     "pnt": "SLT 스피드 90 m/mim 적용 결과 이상 무.",
+     "customer": "확인함. 95까지 올려주셈.",
+     "owner": "가상 설계",
+     "due": "10/20",
+     "note": ""
+    },
+    {
+     "heading": "2. 텐숀",
+     "pnt": "권취 텐숀 28N 유지중",
+     "customer": "ok",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 트림폭",
+     "pnt": "트림폭 3mm → 2.5mm 변경 요청 접수",
+     "customer": "2.5 가능한지 회신 바랍니다",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "슬리팅 스피드",
+      "SLT 스피드",
+      "속도"
+     ],
+     "before": "90 m/min",
+     "after": "95 m/min",
+     "after_accept": [
+      "95 m/min"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "엣지 트림 폭",
+     "item_aliases": [
+      "트림폭",
+      "트림 폭"
+     ],
+     "before": "3 mm",
+     "after": "2.5 mm",
+     "after_accept": [
+      "2.5 mm"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "오타·약어"
+   ]
+  },
+  {
+   "id": "R04",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-10-20",
+   "title": "슬리터 점검(빈 칸)",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "95 m/min 시험 중입니다.",
+     "customer": "",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. ",
+     "pnt": "",
+     "customer": "집진기 필터 교체 주기를 3개월에서 2개월로 줄여 주세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 권취 코어",
+     "pnt": "",
+     "customer": "",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "집진기 필터 교체 주기",
+     "item_aliases": [
+      "필터 교체 주기",
+      "필터 교체"
+     ],
+     "before": "3개월",
+     "after": "2개월",
+     "after_accept": [
+      "2개월"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "빈 칸"
+   ],
+   "expect_check": "제목 없는 안건의 요청을 놓치면 확인 필요로 보여야 함"
+  },
+  {
+   "id": "R05",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-11-03",
+   "title": "슬리터 사양 협의(행 위치 다름)",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "95 m/min 시험 3회 모두 통과했습니다.",
+     "customer": "그럼 95로 확정합시다.",
+     "owner": "",
+     "due": "",
+     "note": "확정"
+    },
+    {
+     "heading": "2. 언와인더 브레이크",
+     "pnt": "언와인더 브레이크를 파우더 방식에서 서보 방식으로 바꾸는 안 드립니다.",
+     "customer": "서보로 진행해 주세요. 승인합니다.",
+     "owner": "가상 전장",
+     "due": "11/17",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "90 m/min",
+     "after": "95 m/min",
+     "after_accept": [
+      "95 m/min",
+      "95"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "언와인더 브레이크",
+     "item_aliases": [
+      "브레이크"
+     ],
+     "before": "파우더 방식",
+     "after": "서보 방식",
+     "after_accept": [
+      "서보 방식"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "행 위치 다른 Excel"
+   ],
+   "layout": {
+    "shift": 3
+   }
+  },
+  {
+   "id": "R06",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-11-03",
+   "title": "슬리터 사양 협의(행 위치 다름) 재등록",
+   "topics": [],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "재등록(바이트 동일)"
+   ],
+   "reupload_of": "R05",
+   "expect_check": "같은 파일 재등록은 중복으로 막혀야 함(새 분석 없음)"
+  },
+  {
+   "id": "R07",
+   "project": "가람에너지 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-11-03",
+   "title": "슬리터 사양 협의(다시 저장)",
+   "topics": [],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "재등록(다시 저장)"
+   ],
+   "resave_of": "R05",
+   "expect_check": "내용이 같은 파일을 다시 저장해 올리면 같은 항목이 두 번 생기지 않아야 함"
+  },
+  {
+   "id": "R08",
+   "project": "도담케미칼 믹서 2호기",
+   "equipment": "믹서",
+   "date": "2026-09-15",
+   "title": "믹서 회전수 협의",
+   "topics": [
+    {
+     "heading": "1. 믹서 회전수",
+     "pnt": "믹서 회전수 40 rpm에서 45 rpm으로 올리는 안입니다.",
+     "customer": "45 rpm으로 합의합니다.",
+     "owner": "가상 공정",
+     "due": "9/29",
+     "note": "확정"
+    }
+   ],
+   "truth": [
+    {
+     "item": "믹서 회전수",
+     "item_aliases": [
+      "회전수"
+     ],
+     "before": "40 rpm",
+     "after": "45 rpm",
+     "after_accept": [
+      "45 rpm"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "시리즈 1/3"
+   ]
+  },
+  {
+   "id": "R09",
+   "project": "도담케미칼 믹서 2호기",
+   "equipment": "믹서",
+   "date": "2026-10-13",
+   "title": "믹서 회전수 재협의(뒤집기 명시)",
+   "topics": [
+    {
+     "heading": "1. 믹서 회전수",
+     "pnt": "45 rpm에서 점도 편차가 커졌습니다. 42 rpm으로 낮추는 걸 제안드립니다.",
+     "customer": "지난번 45 합의는 취소하고 42로 가겠습니다. 동의합니다.",
+     "owner": "가상 공정",
+     "due": "10/27",
+     "note": "변경"
+    }
+   ],
+   "truth": [
+    {
+     "item": "믹서 회전수",
+     "item_aliases": [
+      "회전수"
+     ],
+     "before": "45 rpm",
+     "after": "42 rpm",
+     "after_accept": [
+      "42 rpm"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "이전 합의를 뒤집음",
+    "시리즈 2/3"
+   ]
+  },
+  {
+   "id": "R10",
+   "project": "도담케미칼 믹서 2호기",
+   "equipment": "믹서",
+   "date": "2026-11-10",
+   "title": "믹서 회전수 확인(조용한 뒤집기)",
+   "topics": [
+    {
+     "heading": "1. 믹서 회전수",
+     "pnt": "믹서 회전수는 44 rpm으로 운전합니다.",
+     "customer": "네, 44로 확정합니다.",
+     "owner": "",
+     "due": "",
+     "note": "확정"
+    }
+   ],
+   "truth": [
+    {
+     "item": "믹서 회전수",
+     "item_aliases": [
+      "회전수"
+     ],
+     "before": "42 rpm",
+     "after": "44 rpm",
+     "after_accept": [
+      "44 rpm"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "이전 합의를 말없이 바꿈",
+    "시리즈 3/3"
+   ],
+   "expect_check": "이전 합의 42와 다른 44를 확정: 합의 충돌 경고 대상(이전 값 칸이 비면)"
+  },
+  {
+   "id": "R11",
+   "project": "도담케미칼 믹서 2호기",
+   "equipment": "믹서",
+   "date": "2026-11-24",
+   "title": "믹서 기타(변경 없음)",
+   "topics": [
+    {
+     "heading": "1. 믹서 회전수",
+     "pnt": "44 rpm으로 잘 돌고 있습니다.",
+     "customer": "좋습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 투입 순서",
+     "pnt": "투입 순서는 기존 절차서대로 합니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없는 회의록"
+   ]
+  },
+  {
+   "id": "R12",
+   "project": "도담케미칼 믹서 2호기",
+   "equipment": "믹서",
+   "date": "2026-12-01",
+   "title": "믹서 탈포 조건(숫자 혼동)",
+   "topics": [
+    {
+     "heading": "1. 탈포 시간",
+     "pnt": "탈포 시간 20분 기준, 진공도 -95 kPa에서 시험했습니다. 탈포 시간을 30분으로 늘리겠습니다.",
+     "customer": "30분 좋습니다. 진공도는 그대로 두세요.",
+     "owner": "가상 공정",
+     "due": "12/15",
+     "note": "확정"
+    }
+   ],
+   "truth": [
+    {
+     "item": "탈포 시간",
+     "item_aliases": [
+      "탈포"
+     ],
+     "before": "20분",
+     "after": "30분",
+     "after_accept": [
+      "30분"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "다른 숫자가 같은 줄에 있음"
+   ]
+  }
+ ]
+}

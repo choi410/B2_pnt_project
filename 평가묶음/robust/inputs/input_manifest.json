@@ -1,0 +1,100 @@
+[
+ {
+  "id": "R01",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 종합 회의(긴 회의록)",
+  "date": "2026-09-08",
+  "file": "R01.xlsx",
+  "sha256": "334604c37bc1a3dc1f107f097e6f64feb125055b86c7af8f3d71585359a2eac6"
+ },
+ {
+  "id": "R02",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 사양(한 칸에 여러 안건)",
+  "date": "2026-09-22",
+  "file": "R02.xlsx",
+  "sha256": "f6d553f7edca56dabc5a4c009171329444cb26038fe3f213ce098b75bafbec52"
+ },
+ {
+  "id": "R03",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 확인(오타·약어)",
+  "date": "2026-10-06",
+  "file": "R03.xlsx",
+  "sha256": "255afc1147439999a2918e1d60f46b9b9a70f5cdc2534c0b0a216a23347858f6"
+ },
+ {
+  "id": "R04",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 점검(빈 칸)",
+  "date": "2026-10-20",
+  "file": "R04.xlsx",
+  "sha256": "8979a3fd0d0d2911b731e65333ad8a1f2261a50731bd61ef63ca6d96c27f015e"
+ },
+ {
+  "id": "R05",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 사양 협의(행 위치 다름)",
+  "date": "2026-11-03",
+  "file": "R05.xlsx",
+  "sha256": "d361328b34b91ae8acfcbbef2013ae7b6e88213f9a8d616a6aec68de1f79a12c"
+ },
+ {
+  "id": "R06",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 사양 협의(행 위치 다름) 재등록",
+  "date": "2026-11-03",
+  "file": "R06.xlsx",
+  "sha256": "d361328b34b91ae8acfcbbef2013ae7b6e88213f9a8d616a6aec68de1f79a12c",
+  "reupload_of": "R05"
+ },
+ {
+  "id": "R07",
+  "project": "가람에너지 슬리터 1호기",
+  "title": "슬리터 사양 협의(다시 저장)",
+  "date": "2026-11-03",
+  "file": "R07.xlsx",
+  "sha256": "0253c63568438503ab85860641687e95ef0c8ff7fbd911bb94b9f82ce0d0431f",
+  "resave_of": "R05"
+ },
+ {
+  "id": "R08",
+  "project": "도담케미칼 믹서 2호기",
+  "title": "믹서 회전수 협의",
+  "date": "2026-09-15",
+  "file": "R08.xlsx",
+  "sha256": "4ce9e7a7e8a4b9c8c14b109816ec7bbe382e5b30c48dafe5997107cb3d1cf5f2"
+ },
+ {
+  "id": "R09",
+  "project": "도담케미칼 믹서 2호기",
+  "title": "믹서 회전수 재협의(뒤집기 명시)",
+  "date": "2026-10-13",
+  "file": "R09.xlsx",
+  "sha256": "43ecdc7c8dd275f8c62dbc14a5553790dc81b7b375db9ec28d26c2df2c79d569"
+ },
+ {
+  "id": "R10",
+  "project": "도담케미칼 믹서 2호기",
+  "title": "믹서 회전수 확인(조용한 뒤집기)",
+  "date": "2026-11-10",
+  "file": "R10.xlsx",
+  "sha256": "618af8b358454b103e95e9fda0a92e39a11441eb3d1f1fd88207ad5177ff84a4"
+ },
+ {
+  "id": "R11",
+  "project": "도담케미칼 믹서 2호기",
+  "title": "믹서 기타(변경 없음)",
+  "date": "2026-11-24",
+  "file": "R11.xlsx",
+  "sha256": "1f5b955fcac8a19cb640b407dcf1d92767e9676b009ee10c361fa59b619ff693"
+ },
+ {
+  "id": "R12",
+  "project": "도담케미칼 믹서 2호기",
+  "title": "믹서 탈포 조건(숫자 혼동)",
+  "date": "2026-12-01",
+  "file": "R12.xlsx",
+  "sha256": "a52ce2abd8a484eb18a4306e4e65b9b269099d7e03d39fff5ab326dfdc9daee8"
+ }
+]
