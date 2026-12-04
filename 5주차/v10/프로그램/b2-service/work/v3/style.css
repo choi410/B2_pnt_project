@@ -1738,3 +1738,11 @@ html body .topbar .rail-foot .management-popover{width:380px;padding:0;gap:0;ove
 @media(max-width:560px){.pnt-sheet>header{padding:16px 16px 8px}.modal.pnt-sheet>.modal-body{padding:4px 16px 16px}.pnt-sheet>footer{padding:12px 16px}.pnt-sheet>footer .button{flex:1}.request-hero{padding:13px;gap:11px}.request-hero-icon{width:40px;height:40px}.request-form-actions{margin:2px -16px -16px!important;padding:12px 16px}.request-form-actions .button{flex:1}}
 @media(prefers-reduced-motion:reduce){.modal.pnt-sheet,.request-rejection{animation:none}}
 .trash-note{margin:0 0 6px;padding:10px 13px;border-radius:10px;background:var(--soft);font-size:.84rem;color:var(--muted)}
+/* Layer order. The left sidebar (.topbar rail) is z-index 120. Centered dialogs come above it, so their
+   backdrop also dims and blocks the sidebar and nothing is hidden under it on narrow windows. The AI chat
+   panel (110) and its source panel (115) stay beside the sidebar; dialogs opened from them still come on
+   top. The arrival popup (180) and toasts (200) stay highest. */
+.overlay{z-index:130}
+.overlay:has(>.chat-dialog){z-index:110}
+html body .chat-source-overlay{z-index:115}
+.overlay.news-spotlight-overlay{z-index:180}
