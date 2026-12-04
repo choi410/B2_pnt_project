@@ -89,6 +89,41 @@ def after_kind(t, c):
     return 'after_wrong_value'
 
 
+MATCH = 'greedy'   # 'greedy' = 재채점 규칙 그대로(출력 순서대로), 'best' = 출력 순서와 무관한 최적 대응
+
+
+def _quality(t, c):
+    a = val_ok(t['after'], t.get('after_accept'), c.get('after'))
+    b = (not (c.get('before') or '').strip()) if t.get('before') in (None, '') else val_ok(t['before'], [], c.get('before'))
+    s = st(c.get('business_state')) in [st(x) for x in (t.get('state_accept') or [t['state']])]
+    return a + b + s
+
+
+def best_assignment(truth, ch):
+    """정답 i → (출력 j, 'name'|'value'). 이름 대응을 먼저 최대로, 그다음 값 대응, 그다음 A·B·S 맞은 수가 최대가 되게.
+    출력 순서가 바뀌어도 같은 결과가 나온다."""
+    from functools import lru_cache
+    w = [[(1000 + _quality(t, c), 'name') if item_ok(t, c) else
+          ((100 + _quality(t, c), 'value') if val_ok(t['after'], t.get('after_accept'), c.get('after')) else None)
+          for c in ch] for t in truth]
+
+    @lru_cache(maxsize=None)
+    def go(i, mask):
+        if i == len(truth):
+            return 0, ()
+        best = go(i + 1, mask)
+        best = (best[0], (None,) + best[1])
+        for j, x in enumerate(w[i]):
+            if x and not mask >> j & 1:
+                sub = go(i + 1, mask | 1 << j)
+                if sub[0] + x[0] > best[0]:
+                    best = (sub[0] + x[0], ((j, x[1]),) + sub[1])
+        return best
+    if len(ch) > 20:   # 너무 많으면 규칙 그대로
+        return None
+    return dict(enumerate(go(0, 0)[1]))
+
+
 def score(truth_docs, rows):
     R = collections.Counter()
     per = []
@@ -105,23 +140,28 @@ def score(truth_docs, rows):
             R['truth_in_failed'] += len(d['truth'])
         ch = list(r['changes']) if ok else []
         used = set()
+        assigned = best_assignment(d['truth'], ch) if MATCH == 'best' and ok else None
         opt = d.get('optional') or []
         dm = {'id': did, 'outputs': len(ch), 'truth': len(d['truth']), 'fix': 0, 'exclude': 0, 'missed': 0,
               'confirm_only': 0, 'wrong_agree': 0, 'tags': d.get('tags') or [], 'ok': ok,
               'seconds': (r or {}).get('elapsed_seconds')}
-        for t in d['truth']:
+        for ti, t in enumerate(d['truth']):
             R['truth'] += 1
             if not ok:
                 dm['missed'] += 1
                 continue
             R['truth_ok'] += 1
-            j = next((i for i, c in enumerate(ch) if i not in used and item_ok(t, c)), None)
-            how = 'name'
-            if j is None:
+            if assigned is not None:
+                j, how = assigned[ti] or (None, None)
+            else:
+                j = next((i for i, c in enumerate(ch) if i not in used and item_ok(t, c)), None)
+                how = 'name'
+            if j is None and assigned is None:
                 j = next((i for i, c in enumerate(ch) if i not in used and val_ok(t['after'], t.get('after_accept'), c.get('after'))), None)
                 how = 'value'
             if j is None:
-                per.append({'doc': did, 'item': t['item'], 'result': 'miss'})
+                per.append({'doc': did, 'item': t['item'], 'result': 'miss',
+                            'truth': f"{t['item']}|{t.get('before') or ''}→{t['after']}|{t['state']}"})
                 dm['missed'] += 1
                 continue
             used.add(j)
@@ -151,7 +191,10 @@ def score(truth_docs, rows):
             else:
                 dm['fix'] += 1
             per.append({'doc': did, 'item': t['item'], 'result': f'A{int(a)} B{int(b)} S{int(s)}',
-                        'output': f"{c.get('title')}|{c.get('before')}→{c.get('after')}|{c.get('business_state')}"})
+                        'output': f"{c.get('title')}|{c.get('before')}→{c.get('after')}|{c.get('business_state')}",
+                        'truth': f"{t['item']}|{t.get('before') or ''}→{t['after']}|{t['state']}",
+                        'evidence': c.get('evidence'), 'tier': (c.get('shadow_tier') or {}).get('tier') if isinstance(c.get('shadow_tier'), dict) else c.get('shadow_tier'),
+                        'judge': (c.get('state_judge') or {}).get('reason')})
         for i, c in enumerate(ch):
             if i in used:
                 continue
@@ -161,6 +204,7 @@ def score(truth_docs, rows):
                 dm['confirm_only'] += 1   # 맞다고 볼 수 있는 부가 항목: 확인만
                 continue
             R['fp'] += 1
+            per.append({'doc': did, 'item': '!헛짚음', 'result': 'fp', 'output': f"{c.get('title')}|{c.get('before')}→{c.get('after')}|{c.get('business_state')}", 'evidence': c.get('evidence')})
             dm['exclude'] += 1
             if st(c.get('business_state')) == '합의':
                 R['fp_agree'] += 1
@@ -240,7 +284,11 @@ def main():
     p.add_argument('--new-raw')
     p.add_argument('--out', required=True)
     p.add_argument('--per', help='문항별 대조 저장 경로')
+    p.add_argument('--match', choices=('greedy', 'best'), default='greedy',
+                   help='greedy: 재채점 규칙 그대로(기존 숫자와 비교용), best: 출력 순서와 무관한 최적 대응')
     a = p.parse_args()
+    global MATCH
+    MATCH = a.match
     result, per_all = {}, {}
     for name, truth, raw, kind in (('easy', a.easy, a.easy_raw, 'easy'), ('hard', a.hard, a.hard_raw, 'hard'),
                                    ('new', a.new, a.new_raw, 'hard')):
@@ -257,10 +305,13 @@ def main():
         result['easy+hard'] = {'truth': n, 'found': tp, 'false_positives': fp,
                                'recall': round(tp / n, 4), 'precision': round(tp / (tp + fp), 4) if tp + fp else 0,
                                'wrong_agreements': e['wrong_agreements'] + h['wrong_agreements']}
+    result['match'] = MATCH
     Path(a.out).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     if a.per:
         Path(a.per).write_text(json.dumps(per_all, ensure_ascii=False, indent=1), encoding='utf-8')
     for name, r in result.items():
+        if name == 'match':
+            continue
         if name == 'easy+hard':
             print(f"[합계] 찾음 {r['found']}/{r['truth']} 재현율 {r['recall']:.1%} 정밀도 {r['precision']:.1%} 잘못된 합의 {r['wrong_agreements']}")
             continue
