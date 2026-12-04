@@ -1,0 +1,10 @@
+# Web server on a CPU-only host. Generation runs on the remote llama.cpp engine; torch and
+# transformers are only needed for the tokenizer, prompt tensors and the small e5 retriever.
+-r ../../b2-service/requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu
+transformers==4.57.3
+safetensors==0.7.0
+huggingface-hub==0.36.0
+lm-format-enforcer==0.11.3
+numpy==2.5.4

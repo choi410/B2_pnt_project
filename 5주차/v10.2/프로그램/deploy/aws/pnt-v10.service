@@ -1,0 +1,22 @@
+[Unit]
+Description=PNT 회의록 서비스 v10 (web; AI engine on the remote PC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pnt
+Group=pnt
+WorkingDirectory=/opt/pnt-v10/app/b2-service
+EnvironmentFile=/etc/pnt-v10/pnt-v10.env
+# Loopback only: Caddy terminates HTTPS and forwards here.
+ExecStart=/opt/pnt-v10/venv/bin/python -B -X utf8 -m uvicorn work.v3.server:app --host 127.0.0.1 --port 8780 --no-proxy-headers --no-access-log
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/pnt-v10
+
+[Install]
+WantedBy=multi-user.target
