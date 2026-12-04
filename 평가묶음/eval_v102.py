@@ -40,8 +40,9 @@ def start_engine(a, program, log_path):
     exe = Path(a.engine_exe) / 'llama-server.exe'
     if not exe.is_file():
         exe = Path(a.engine_exe) / 'llama-server'
-    cmd = [str(exe), '-m', str(a.model_path), '-ngl', '99', '-c', str(ENGINE_CONTEXT), '-np', str(ENGINE_SLOTS),
-           '--cache-ram', '0', '-fa', 'on', '--reasoning', 'off', '--host', '127.0.0.1', '--port', str(a.port), '--no-webui']
+    cmd = [str(exe), '-m', str(a.model_path), '-ngl', str(a.ngl), '-c', str(a.ctx or ENGINE_CONTEXT), '-np', str(a.slots or ENGINE_SLOTS),
+           '--cache-ram', '0', '-fa', 'on', '--reasoning', 'off', '--host', '127.0.0.1', '--port', str(a.port), '--no-webui',
+           *(['--lora', str(a.lora)] if a.lora else [])]
     stream = open(log_path, 'w', encoding='utf-8')
     flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
     proc = subprocess.Popen(cmd, cwd=exe.parent, stdout=stream, stderr=stream, creationflags=flags)
@@ -58,6 +59,10 @@ def main():
     p.add_argument('--engine-url')
     p.add_argument('--engine-exe')
     p.add_argument('--model-path', type=Path)
+    p.add_argument('--lora', type=Path, help='재학습 어댑터(GGUF). 붙이면 분석 캐시 키와 기록에 어댑터 이름이 들어간다')
+    p.add_argument('--ngl', type=int, default=99)
+    p.add_argument('--ctx', type=int)
+    p.add_argument('--slots', type=int)
     p.add_argument('--model-base', type=Path, required=True, help='토크나이저(models\\base)')
     p.add_argument('--embedding-dir', type=Path)
     p.add_argument('--port', type=int, default=8795)
@@ -96,8 +101,10 @@ def main():
         B2_TEAM_DATA_DIR=str(data), B2_DATABASE=str(data / 'workspace.sqlite3'),
         B2_MODEL_RESULTS=str(data / 'models'), B2_ANALYSIS_CACHE_DIR=str(data / 'cache'),
         B2_LLAMA_DISABLE='1', B2_ENGINE_URL=url, B2_CHAT_ENGINE_URL=url, B2_ENGINE_MODE='chat',
-        B2_ENGINE_MODEL=Path(model_id).name, B2_WARMUP='0', B2_MODEL_BASE=str(a.model_base.resolve()),
+        B2_ENGINE_MODEL=Path(model_id).name + (f'+{a.lora.stem}' if a.lora else ''), B2_WARMUP='0', B2_MODEL_BASE=str(a.model_base.resolve()),
         MAIL_MODE='console', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1')
+    if a.lora:
+        os.environ['B2_ADAPTER'] = a.lora.stem
     if a.embedding_dir:
         os.environ['B2_EMBEDDING_MODEL_DIR'] = str(a.embedding_dir.resolve())
     sys.path[:0] = [str(program / 'b2-service'), str(program / 'b2-model')]
@@ -149,6 +156,7 @@ def main():
                                 if record['analysis_state'] in ('ready', 'failed'):
                                     row['changes'] = [e for e in w.all_records(db, 'change_event')
                                                       if e['meeting_id'] == meeting and not e.get('superseded_by_revision')]
+                                    row['checks'] = record.get('checks')
                                     row.update(state=record['analysis_state'], error=record.get('error', ''),
                                                metrics=record.get('metrics'))
                                     break
