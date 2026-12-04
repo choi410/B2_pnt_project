@@ -1765,3 +1765,15 @@ html{scrollbar-gutter:stable}
 .ask-box-foot,html body .ask-box-foot{padding:0 6px 0 0}
 .ask-box-foot>span{display:none}
 .ask-box-foot button,html body .ask-box-foot button{width:32px;height:32px;border-radius:8px}
+/* 회의록 status filter: "검수 필요" button (count, highlighted when there is something to review) + one dropdown
+   for every state. Narrow screens keep only the dropdown. */
+.filters .mt-status{display:flex;align-items:center;gap:8px;margin-left:auto}
+.filters .mt-status+.search{margin-left:0}
+.mt-pend{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border:1px solid var(--line);border-radius:7px;font-size:.866667rem;color:var(--muted);white-space:nowrap}
+.mt-pend small{min-width:20px;padding:0 6px;border-radius:10px;background:var(--soft);text-align:center;font-size:.75rem}
+.mt-pend.has{color:var(--ink)}
+.mt-pend.has small{background:var(--amber,#e9a84a);color:#1b1b1b;font-weight:700}
+.mt-pend.on{border-color:var(--blue);color:var(--blue);font-weight:600}
+.mt-select select{height:38px;min-width:150px;padding:0 10px;border-radius:7px;font-size:.866667rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:768px){.mt-pend{display:none}.filters .mt-status{margin-left:0}}

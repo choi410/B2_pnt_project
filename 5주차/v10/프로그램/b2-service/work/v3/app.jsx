@@ -2459,44 +2459,44 @@ function App() {
                   ms = D.meetings.filter((m) => !pid || m.project_id === pid),
                   nP = ms.filter((m) => P[m.id] > 0).length,
                   nD = ms.filter((m) => !P[m.id]).length,
-                  tab = (k, label, cnt) => (
+                  set = (k) => {
+                    H.mrv = k;
+                    setListPage(0);
+                    setD((y) => ({
+                      ...y,
+                    }));
+                  },
+                  // Status filter: one dropdown with every state and its count; "검수 필요" also stays a
+                  // one-click button because it is the state people act on. Narrow screens show only the dropdown.
+                  options = [
+                    ["", "전체", ms.length],
+                    ["pend", "검수 필요", nP],
+                    ["done", "검수 완료", nD],
+                    ["wait", "회신 대기", ms.filter((m) => m.approval?.status === "sent").length],
+                    ["rej", "반려", ms.filter((m) => m.approval?.status === "rejected").length],
+                  ],
+                  cur = H.mrv || "";
+                return (
+                  <div className="mt-status" role="group" aria-label="검수 상태">
                     <button
                       type="button"
-                      key={k}
-                      className={(H.mrv || "") === k ? "on" : ""}
-                      onClick={() => {
-                        H.mrv = k;
-                        setListPage(0);
-                        setD((y) => ({
-                          ...y,
-                        }));
-                      }}
+                      className={"mt-pend" + (cur === "pend" ? " on" : "") + (nP ? " has" : "")}
+                      aria-pressed={cur === "pend"}
+                      onClick={() => set(cur === "pend" ? "" : "pend")}
                     >
-                      {label}
-                      {cnt == null ? null : <small>{cnt}</small>}
+                      {"검수 필요"}
+                      <small>{nP}</small>
                     </button>
-                  );
-                return (
-                  <div
-                    className="hx-tabs mt-tabs"
-                    role="group"
-                    aria-label="검수 상태"
-                  >
-                    {tab("", "전체", ms.length)}
-                    {tab("pend", "검수 필요", nP)}
-                    {tab("done", "검수 완료", nD)}
-                    <span className="mt-sep" aria-hidden="true" />
-                    {tab(
-                      "wait",
-                      "회신 대기",
-                      ms.filter((m) => m.approval?.status === "sent").length,
-                    )}
-                    {tab(
-                      "rej",
-                      "반려",
-                      ms.filter((m) => m.approval?.status === "rejected")
-                        .length,
-                    )}
+                    <label className="mt-select">
+                      <span className="sr-only">{"검수 상태"}</span>
+                      <select aria-label="검수 상태로 거르기" value={cur} onChange={(c) => set(c.target.value)}>
+                        {options.map(([k, label, n]) => (
+                          <option key={k} value={k}>
+                            {label + " " + n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
                 );
               })()}
