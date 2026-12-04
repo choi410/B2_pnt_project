@@ -282,6 +282,8 @@ def main():
     p.add_argument('--easy-raw')
     p.add_argument('--new')
     p.add_argument('--new-raw')
+    p.add_argument('--robust', help='견고성 개발용 묶음 json')
+    p.add_argument('--robust-raw')
     p.add_argument('--out', required=True)
     p.add_argument('--per', help='문항별 대조 저장 경로')
     p.add_argument('--match', choices=('greedy', 'best'), default='greedy',
@@ -291,7 +293,7 @@ def main():
     MATCH = a.match
     result, per_all = {}, {}
     for name, truth, raw, kind in (('easy', a.easy, a.easy_raw, 'easy'), ('hard', a.hard, a.hard_raw, 'hard'),
-                                   ('new', a.new, a.new_raw, 'hard')):
+                                   ('new', a.new, a.new_raw, 'hard'), ('robust', a.robust, a.robust_raw, 'hard')):
         if not (truth and raw):
             continue
         R, per, errors, confusion, docs = score(load_truth(truth, kind), read_rows(raw))
