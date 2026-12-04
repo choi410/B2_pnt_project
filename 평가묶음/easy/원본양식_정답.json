@@ -1,0 +1,1469 @@
+[
+  {
+    "id": "P01",
+    "project": "시험용 가상사업 01 진공 이송기",
+    "equipment": "진공 이송기",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "흡입 압력",
+        "before": "61 kPa",
+        "after": "54 kPa",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "이송 속도",
+        "before": "29 m/min",
+        "after": "34 m/min",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "61 kPa",
+    "item": "흡입 압력",
+    "variant": 0,
+    "second": "보류",
+    "date": "2026-10-01"
+  },
+  {
+    "id": "P02",
+    "project": "시험용 가상사업 02 레이저 세척기",
+    "equipment": "레이저 세척기",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "펄스 주파수",
+        "before": "42 kHz",
+        "after": "48 kHz",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "집진 풍량",
+        "before": "730 m³/h",
+        "after": "890 m³/h",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "42 kHz",
+    "item": "펄스 주파수",
+    "variant": 0,
+    "second": "보류",
+    "date": "2026-10-02"
+  },
+  {
+    "id": "P03",
+    "project": "시험용 가상사업 03 열처리로",
+    "equipment": "열처리로",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "유지 온도",
+        "before": "685 ℃",
+        "after": "712 ℃",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "유지 시간",
+        "before": "32 분",
+        "after": "45 분",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "685 ℃",
+    "item": "유지 온도",
+    "variant": 0,
+    "second": "보류",
+    "date": "2026-10-03"
+  },
+  {
+    "id": "P04",
+    "project": "시험용 가상사업 04 혼합 탱크",
+    "equipment": "혼합 탱크",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "교반 회전수",
+        "before": "540 rpm",
+        "after": "610 rpm",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "탱크 용량",
+        "before": "760 L",
+        "after": "830 L",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "540 rpm",
+    "item": "교반 회전수",
+    "variant": 0,
+    "second": "보류",
+    "date": "2026-10-04"
+  },
+  {
+    "id": "P05",
+    "project": "시험용 가상사업 05 공압 검사대",
+    "equipment": "공압 검사대",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "검사 압력",
+        "before": "410 kPa",
+        "after": "470 kPa",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "가압 시간",
+        "before": "16 초",
+        "after": "22 초",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "410 kPa",
+    "item": "검사 압력",
+    "variant": 0,
+    "second": "보류",
+    "date": "2026-10-05"
+  },
+  {
+    "id": "P06",
+    "project": "시험용 가상사업 06 검사 카메라 모듈",
+    "equipment": "검사 카메라 모듈",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "6 ms",
+    "item": "노출 시간",
+    "variant": 0,
+    "second": null,
+    "date": "2026-10-06"
+  },
+  {
+    "id": "P07",
+    "project": "시험용 가상사업 07 이송 컨베이어",
+    "equipment": "이송 컨베이어",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "벨트 장력",
+        "before": "145 N",
+        "after": "178 N",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "컨베이어 폭",
+        "before": "550 mm",
+        "after": "620 mm",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "145 N",
+    "item": "벨트 장력",
+    "variant": 0,
+    "second": "조건부",
+    "date": "2026-10-07"
+  },
+  {
+    "id": "P08",
+    "project": "시험용 가상사업 08 배기 장치",
+    "equipment": "배기 장치",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "배기 풍량",
+        "before": "410 m³/h",
+        "after": "480 m³/h",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "소음 상한",
+        "before": "71 dB",
+        "after": "66 dB",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "410 m³/h",
+    "item": "배기 풍량",
+    "variant": 0,
+    "second": "조건부",
+    "date": "2026-10-08"
+  },
+  {
+    "id": "P09",
+    "project": "시험용 가상사업 09 프레스 지그",
+    "equipment": "프레스 지그",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "가압 하중",
+        "before": "43 kN",
+        "after": "51 kN",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "지그 간격",
+        "before": "16 mm",
+        "after": "24 mm",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "43 kN",
+    "item": "가압 하중",
+    "variant": 0,
+    "second": "조건부",
+    "date": "2026-10-09"
+  },
+  {
+    "id": "P10",
+    "project": "시험용 가상사업 10 냉각기",
+    "equipment": "냉각기",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "순환 유량",
+        "before": "62 L/min",
+        "after": "78 L/min",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "배출 온도",
+        "before": "24 ℃",
+        "after": "20 ℃",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "62 L/min",
+    "item": "순환 유량",
+    "variant": 0,
+    "second": "조건부",
+    "date": "2026-10-10"
+  },
+  {
+    "id": "P11",
+    "project": "시험용 가상사업 11 실링기",
+    "equipment": "실링기",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "실링 압력",
+        "before": "168 kPa",
+        "after": "179 kPa",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "실링 온도",
+        "before": "112 ℃",
+        "after": "121 ℃",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "168 kPa",
+    "item": "실링 압력",
+    "variant": 0,
+    "second": "조건부",
+    "date": "2026-10-11"
+  },
+  {
+    "id": "P12",
+    "project": "시험용 가상사업 12 분사 노즐",
+    "equipment": "분사 노즐",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "18 L/min",
+    "item": "분사 유량",
+    "variant": 0,
+    "second": null,
+    "date": "2026-10-12"
+  },
+  {
+    "id": "P13",
+    "project": "시험용 가상사업 13 금속 절단기",
+    "equipment": "금속 절단기",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "절단 속도",
+        "before": "16 m/min",
+        "after": "23 m/min",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "절단 깊이",
+        "before": "12 mm",
+        "after": "14 mm",
+        "state": "철회",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "16 m/min",
+    "item": "절단 속도",
+    "variant": 0,
+    "second": "철회",
+    "date": "2026-10-13"
+  },
+  {
+    "id": "P14",
+    "project": "시험용 가상사업 14 권취 장치",
+    "equipment": "권취 장치",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "권취 장력",
+        "before": "28 N",
+        "after": "32 N",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "권취 직경",
+        "before": "380 mm",
+        "after": "425 mm",
+        "state": "철회",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "28 N",
+    "item": "권취 장력",
+    "variant": 0,
+    "second": "철회",
+    "date": "2026-10-14"
+  },
+  {
+    "id": "P15",
+    "project": "시험용 가상사업 15 유압 성형기",
+    "equipment": "유압 성형기",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "작동 압력",
+        "before": "82 bar",
+        "after": "96 bar",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "성형 유지 시간",
+        "before": "21 초",
+        "after": "18 초",
+        "state": "철회",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "82 bar",
+    "item": "작동 압력",
+    "variant": 0,
+    "second": "철회",
+    "date": "2026-10-15"
+  },
+  {
+    "id": "P16",
+    "project": "시험용 가상사업 16 전력 충전기",
+    "equipment": "전력 충전기",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "충전 전류",
+        "before": "16 A",
+        "after": "23 A",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "차단 전압",
+        "before": "46 V",
+        "after": "49 V",
+        "state": "철회",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "16 A",
+    "item": "충전 전류",
+    "variant": 0,
+    "second": "철회",
+    "date": "2026-10-16"
+  },
+  {
+    "id": "P17",
+    "project": "시험용 가상사업 17 전극 건조기",
+    "equipment": "전극 건조기",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "분사 온도",
+        "before": "86 ℃",
+        "after": "95 ℃",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "분사 간격",
+        "before": "44 mm",
+        "after": "38 mm",
+        "state": "철회",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "86 ℃",
+    "item": "분사 온도",
+    "variant": 0,
+    "second": "철회",
+    "date": "2026-10-17"
+  },
+  {
+    "id": "P18",
+    "project": "시험용 가상사업 18 품질 계측대",
+    "equipment": "품질 계측대",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "0.8 mm",
+    "item": "허용 편차",
+    "variant": 0,
+    "second": null,
+    "date": "2026-10-18"
+  },
+  {
+    "id": "P19",
+    "project": "시험용 가상사업 19 진공 이송기",
+    "equipment": "진공 이송기",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "흡입 압력",
+        "before": "63 kPa",
+        "after": "57 kPa",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "이송 속도",
+        "before": "30 m/min",
+        "after": "35 m/min",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "63 kPa",
+    "item": "흡입 압력",
+    "variant": 1,
+    "second": "확정",
+    "date": "2026-10-19"
+  },
+  {
+    "id": "P20",
+    "project": "시험용 가상사업 20 레이저 세척기",
+    "equipment": "레이저 세척기",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "펄스 주파수",
+        "before": "44 kHz",
+        "after": "51 kHz",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "집진 풍량",
+        "before": "731 m³/h",
+        "after": "891 m³/h",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "44 kHz",
+    "item": "펄스 주파수",
+    "variant": 1,
+    "second": "확정",
+    "date": "2026-10-20"
+  },
+  {
+    "id": "P21",
+    "project": "시험용 가상사업 21 열처리로",
+    "equipment": "열처리로",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "유지 온도",
+        "before": "687 ℃",
+        "after": "715 ℃",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "유지 시간",
+        "before": "33 분",
+        "after": "46 분",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "687 ℃",
+    "item": "유지 온도",
+    "variant": 1,
+    "second": "확정",
+    "date": "2026-10-21"
+  },
+  {
+    "id": "P22",
+    "project": "시험용 가상사업 22 혼합 탱크",
+    "equipment": "혼합 탱크",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "교반 회전수",
+        "before": "542 rpm",
+        "after": "613 rpm",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "탱크 용량",
+        "before": "761 L",
+        "after": "831 L",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "542 rpm",
+    "item": "교반 회전수",
+    "variant": 1,
+    "second": "확정",
+    "date": "2026-10-22"
+  },
+  {
+    "id": "P23",
+    "project": "시험용 가상사업 23 공압 검사대",
+    "equipment": "공압 검사대",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "412 kPa",
+    "item": "검사 압력",
+    "variant": 1,
+    "second": null,
+    "date": "2026-10-23"
+  },
+  {
+    "id": "P24",
+    "project": "시험용 가상사업 24 검사 카메라 모듈",
+    "equipment": "검사 카메라 모듈",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "노출 시간",
+        "before": "8 ms",
+        "after": "11 ms",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "프레임 속도",
+        "before": "43 fps",
+        "after": "56 fps",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "8 ms",
+    "item": "노출 시간",
+    "variant": 1,
+    "second": "확정",
+    "date": "2026-10-24"
+  },
+  {
+    "id": "P25",
+    "project": "시험용 가상사업 25 이송 컨베이어",
+    "equipment": "이송 컨베이어",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "벨트 장력",
+        "before": "147 N",
+        "after": "181 N",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "컨베이어 폭",
+        "before": "551 mm",
+        "after": "621 mm",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "147 N",
+    "item": "벨트 장력",
+    "variant": 1,
+    "second": "보류",
+    "date": "2026-10-25"
+  },
+  {
+    "id": "P26",
+    "project": "시험용 가상사업 26 배기 장치",
+    "equipment": "배기 장치",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "배기 풍량",
+        "before": "412 m³/h",
+        "after": "483 m³/h",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "소음 상한",
+        "before": "72 dB",
+        "after": "67 dB",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "412 m³/h",
+    "item": "배기 풍량",
+    "variant": 1,
+    "second": "보류",
+    "date": "2026-10-26"
+  },
+  {
+    "id": "P27",
+    "project": "시험용 가상사업 27 프레스 지그",
+    "equipment": "프레스 지그",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "가압 하중",
+        "before": "45 kN",
+        "after": "54 kN",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "지그 간격",
+        "before": "17 mm",
+        "after": "25 mm",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "45 kN",
+    "item": "가압 하중",
+    "variant": 1,
+    "second": "보류",
+    "date": "2026-10-27"
+  },
+  {
+    "id": "P28",
+    "project": "시험용 가상사업 28 냉각기",
+    "equipment": "냉각기",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "순환 유량",
+        "before": "64 L/min",
+        "after": "81 L/min",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "배출 온도",
+        "before": "25 ℃",
+        "after": "21 ℃",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "64 L/min",
+    "item": "순환 유량",
+    "variant": 1,
+    "second": "보류",
+    "date": "2026-10-01"
+  },
+  {
+    "id": "P29",
+    "project": "시험용 가상사업 29 실링기",
+    "equipment": "실링기",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "170 kPa",
+    "item": "실링 압력",
+    "variant": 1,
+    "second": null,
+    "date": "2026-10-02"
+  },
+  {
+    "id": "P30",
+    "project": "시험용 가상사업 30 분사 노즐",
+    "equipment": "분사 노즐",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "분사 유량",
+        "before": "20 L/min",
+        "after": "27 L/min",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "분사 각도",
+        "before": "36 °",
+        "after": "43 °",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "20 L/min",
+    "item": "분사 유량",
+    "variant": 1,
+    "second": "보류",
+    "date": "2026-10-03"
+  },
+  {
+    "id": "P31",
+    "project": "시험용 가상사업 31 금속 절단기",
+    "equipment": "금속 절단기",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "절단 속도",
+        "before": "18 m/min",
+        "after": "26 m/min",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "절단 깊이",
+        "before": "13 mm",
+        "after": "15 mm",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "18 m/min",
+    "item": "절단 속도",
+    "variant": 1,
+    "second": "조건부",
+    "date": "2026-10-04"
+  },
+  {
+    "id": "P32",
+    "project": "시험용 가상사업 32 권취 장치",
+    "equipment": "권취 장치",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "권취 장력",
+        "before": "30 N",
+        "after": "35 N",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "권취 직경",
+        "before": "381 mm",
+        "after": "426 mm",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "30 N",
+    "item": "권취 장력",
+    "variant": 1,
+    "second": "조건부",
+    "date": "2026-10-05"
+  },
+  {
+    "id": "P33",
+    "project": "시험용 가상사업 33 유압 성형기",
+    "equipment": "유압 성형기",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "작동 압력",
+        "before": "84 bar",
+        "after": "99 bar",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "성형 유지 시간",
+        "before": "22 초",
+        "after": "19 초",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "84 bar",
+    "item": "작동 압력",
+    "variant": 1,
+    "second": "조건부",
+    "date": "2026-10-06"
+  },
+  {
+    "id": "P34",
+    "project": "시험용 가상사업 34 전력 충전기",
+    "equipment": "전력 충전기",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "충전 전류",
+        "before": "18 A",
+        "after": "26 A",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "차단 전압",
+        "before": "47 V",
+        "after": "50 V",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "18 A",
+    "item": "충전 전류",
+    "variant": 1,
+    "second": "조건부",
+    "date": "2026-10-07"
+  },
+  {
+    "id": "P35",
+    "project": "시험용 가상사업 35 전극 건조기",
+    "equipment": "전극 건조기",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "88 ℃",
+    "item": "분사 온도",
+    "variant": 1,
+    "second": null,
+    "date": "2026-10-08"
+  },
+  {
+    "id": "P36",
+    "project": "시험용 가상사업 36 품질 계측대",
+    "equipment": "품질 계측대",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "허용 편차",
+        "before": "2.8 mm",
+        "after": "3.5 mm",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "측정 주기",
+        "before": "23 초",
+        "after": "19 초",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "2.8 mm",
+    "item": "허용 편차",
+    "variant": 1,
+    "second": "조건부",
+    "date": "2026-10-09"
+  },
+  {
+    "id": "P37",
+    "project": "시험용 가상사업 37 진공 이송기",
+    "equipment": "진공 이송기",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "흡입 압력",
+        "before": "65 kPa",
+        "after": "60 kPa",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "이송 속도",
+        "before": "31 m/min",
+        "after": "36 m/min",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "65 kPa",
+    "item": "흡입 압력",
+    "variant": 2,
+    "second": "요청",
+    "date": "2026-10-10"
+  },
+  {
+    "id": "P38",
+    "project": "시험용 가상사업 38 레이저 세척기",
+    "equipment": "레이저 세척기",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "펄스 주파수",
+        "before": "46 kHz",
+        "after": "54 kHz",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "집진 풍량",
+        "before": "732 m³/h",
+        "after": "892 m³/h",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "46 kHz",
+    "item": "펄스 주파수",
+    "variant": 2,
+    "second": "요청",
+    "date": "2026-10-11"
+  },
+  {
+    "id": "P39",
+    "project": "시험용 가상사업 39 열처리로",
+    "equipment": "열처리로",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "유지 온도",
+        "before": "689 ℃",
+        "after": "718 ℃",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "유지 시간",
+        "before": "34 분",
+        "after": "47 분",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "689 ℃",
+    "item": "유지 온도",
+    "variant": 2,
+    "second": "요청",
+    "date": "2026-10-12"
+  },
+  {
+    "id": "P40",
+    "project": "시험용 가상사업 40 혼합 탱크",
+    "equipment": "혼합 탱크",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "544 rpm",
+    "item": "교반 회전수",
+    "variant": 2,
+    "second": null,
+    "date": "2026-10-13"
+  },
+  {
+    "id": "P41",
+    "project": "시험용 가상사업 41 공압 검사대",
+    "equipment": "공압 검사대",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "검사 압력",
+        "before": "414 kPa",
+        "after": "476 kPa",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "가압 시간",
+        "before": "18 초",
+        "after": "24 초",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "414 kPa",
+    "item": "검사 압력",
+    "variant": 2,
+    "second": "요청",
+    "date": "2026-10-14"
+  },
+  {
+    "id": "P42",
+    "project": "시험용 가상사업 42 검사 카메라 모듈",
+    "equipment": "검사 카메라 모듈",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "노출 시간",
+        "before": "10 ms",
+        "after": "14 ms",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "프레임 속도",
+        "before": "44 fps",
+        "after": "57 fps",
+        "state": "요청",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "10 ms",
+    "item": "노출 시간",
+    "variant": 2,
+    "second": "요청",
+    "date": "2026-10-15"
+  },
+  {
+    "id": "P43",
+    "project": "시험용 가상사업 43 이송 컨베이어",
+    "equipment": "이송 컨베이어",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "벨트 장력",
+        "before": "149 N",
+        "after": "184 N",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "컨베이어 폭",
+        "before": "552 mm",
+        "after": "622 mm",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "149 N",
+    "item": "벨트 장력",
+    "variant": 2,
+    "second": "확정",
+    "date": "2026-10-16"
+  },
+  {
+    "id": "P44",
+    "project": "시험용 가상사업 44 배기 장치",
+    "equipment": "배기 장치",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "배기 풍량",
+        "before": "414 m³/h",
+        "after": "486 m³/h",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "소음 상한",
+        "before": "73 dB",
+        "after": "68 dB",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "414 m³/h",
+    "item": "배기 풍량",
+    "variant": 2,
+    "second": "확정",
+    "date": "2026-10-17"
+  },
+  {
+    "id": "P45",
+    "project": "시험용 가상사업 45 프레스 지그",
+    "equipment": "프레스 지그",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "가압 하중",
+        "before": "47 kN",
+        "after": "57 kN",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "지그 간격",
+        "before": "18 mm",
+        "after": "26 mm",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "47 kN",
+    "item": "가압 하중",
+    "variant": 2,
+    "second": "확정",
+    "date": "2026-10-18"
+  },
+  {
+    "id": "P46",
+    "project": "시험용 가상사업 46 냉각기",
+    "equipment": "냉각기",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "66 L/min",
+    "item": "순환 유량",
+    "variant": 2,
+    "second": null,
+    "date": "2026-10-19"
+  },
+  {
+    "id": "P47",
+    "project": "시험용 가상사업 47 실링기",
+    "equipment": "실링기",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "실링 압력",
+        "before": "172 kPa",
+        "after": "185 kPa",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "실링 온도",
+        "before": "114 ℃",
+        "after": "123 ℃",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "172 kPa",
+    "item": "실링 압력",
+    "variant": 2,
+    "second": "확정",
+    "date": "2026-10-20"
+  },
+  {
+    "id": "P48",
+    "project": "시험용 가상사업 48 분사 노즐",
+    "equipment": "분사 노즐",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "분사 유량",
+        "before": "22 L/min",
+        "after": "30 L/min",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "분사 각도",
+        "before": "37 °",
+        "after": "44 °",
+        "state": "확정",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "22 L/min",
+    "item": "분사 유량",
+    "variant": 2,
+    "second": "확정",
+    "date": "2026-10-21"
+  },
+  {
+    "id": "P49",
+    "project": "시험용 가상사업 49 금속 절단기",
+    "equipment": "금속 절단기",
+    "kind": "보류",
+    "existing": false,
+    "truth": [
+      {
+        "title": "절단 속도",
+        "before": "20 m/min",
+        "after": "29 m/min",
+        "state": "보류",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "절단 깊이",
+        "before": "14 mm",
+        "after": "16 mm",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "20 m/min",
+    "item": "절단 속도",
+    "variant": 2,
+    "second": "보류",
+    "date": "2026-10-22"
+  },
+  {
+    "id": "P50",
+    "project": "시험용 가상사업 50 권취 장치",
+    "equipment": "권취 장치",
+    "kind": "조건부",
+    "existing": false,
+    "truth": [
+      {
+        "title": "권취 장력",
+        "before": "32 N",
+        "after": "38 N",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "권취 직경",
+        "before": "382 mm",
+        "after": "427 mm",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "32 N",
+    "item": "권취 장력",
+    "variant": 2,
+    "second": "보류",
+    "date": "2026-10-23"
+  },
+  {
+    "id": "P51",
+    "project": "시험용 가상사업 51 유압 성형기",
+    "equipment": "유압 성형기",
+    "kind": "철회",
+    "existing": false,
+    "truth": [
+      {
+        "title": "작동 압력",
+        "before": "86 bar",
+        "after": "102 bar",
+        "state": "철회",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "성형 유지 시간",
+        "before": "23 초",
+        "after": "20 초",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "86 bar",
+    "item": "작동 압력",
+    "variant": 2,
+    "second": "보류",
+    "date": "2026-10-24"
+  },
+  {
+    "id": "P52",
+    "project": "시험용 가상사업 52 전력 충전기",
+    "equipment": "전력 충전기",
+    "kind": "무변경",
+    "existing": false,
+    "truth": [],
+    "baseline": "20 A",
+    "item": "충전 전류",
+    "variant": 2,
+    "second": null,
+    "date": "2026-10-25"
+  },
+  {
+    "id": "P53",
+    "project": "시험용 가상사업 53 전극 건조기",
+    "equipment": "전극 건조기",
+    "kind": "요청",
+    "existing": false,
+    "truth": [
+      {
+        "title": "분사 온도",
+        "before": "90 ℃",
+        "after": "101 ℃",
+        "state": "요청",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "분사 간격",
+        "before": "46 mm",
+        "after": "40 mm",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "90 ℃",
+    "item": "분사 온도",
+    "variant": 2,
+    "second": "보류",
+    "date": "2026-10-26"
+  },
+  {
+    "id": "P54",
+    "project": "시험용 가상사업 54 품질 계측대",
+    "equipment": "품질 계측대",
+    "kind": "확정",
+    "existing": false,
+    "truth": [
+      {
+        "title": "허용 편차",
+        "before": "4.8 mm",
+        "after": "6.5 mm",
+        "state": "확정",
+        "evidence": "E22",
+        "response_cell": "E23"
+      },
+      {
+        "title": "측정 주기",
+        "before": "24 초",
+        "after": "20 초",
+        "state": "보류",
+        "evidence": "E27",
+        "response_cell": "E28"
+      }
+    ],
+    "baseline": "4.8 mm",
+    "item": "허용 편차",
+    "variant": 2,
+    "second": "보류",
+    "date": "2026-10-27"
+  }
+]
