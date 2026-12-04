@@ -2,6 +2,7 @@
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from work.v3 import review_log
 
 LABELS = {'stage': '진행 단계 변경', 'source': '회의록 정정', 'trash': '회의록 휴지통 이동',
           'undo': '변경 항목 확인 취소', 'exclude': '변경 항목 제외'}
@@ -294,6 +295,7 @@ def build_router(w):
                 item.update(review_state='검토 전', confirmed_by=None, confirmed_at=None,
                             human_edited=True, version=item['version']+1, updated_at=w.now(), updated_by=actor['id'])
                 w.save(c, 'change_event', item)
+                review_log.log(w, c, '확인취소', item, meeting, actor, project=p, via='bulk')
                 record(w, c, p, LABELS['undo'], actor['id'], mid=meeting['id'], title=meeting['title'],
                        detail=item['title'], reason=body.reason.strip())
         return {'ok': True}

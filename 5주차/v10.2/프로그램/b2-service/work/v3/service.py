@@ -14,6 +14,7 @@ from work.v3.analysis_progress import stamp,epoch,estimate_runtime,progress_snap
 from work.v3.approval import latest_by_meeting,summary as approval_summary
 from work.v3.management import meeting_permission, protected, record, require_lead, reason_required
 from work.v3.requirements import build_requirements
+from work.v3 import review_log
 
 def norm(text):
     return re.sub(r'[\s·_().\-]', '', text or '').casefold()
@@ -787,10 +788,12 @@ def build_router(w):
             payload=validate_change(w,c,Change(meeting_id=m['id'],source_revision=m['revision'],category=item['category'],effective_date=item['effective_date'],**body.model_dump(exclude={'source_revision'})),actor)
             topic_id=item.get('topic_id') if norm(item['title'])==norm(body.title) else None
             record_shadow_tier(w,c,item,m,'수정')
+            prior=deepcopy(item)
             archive_record(w,item,actor,'수정')
             renamed=bool(item.get('title_checked')) or norm(item['title'])!=norm(body.title)
             item.update(payload,topic_id=topic_id,version=item['version']+1,human_edited=True,title_checked=renamed,review_state='검토 전',updated_at=w.now(),updated_by=actor['id'])
             w.save(c,'change_event',item)
+            review_log.log(w,c,'수정',item,m,actor,before=prior)
         return {**item,'context':change_context(item['quotes'],item['after'])}
     @r.post('/changes/{cid}/review')
     def review_change(cid,body:ChangeReview,actor=Depends(w.user)):
@@ -822,6 +825,7 @@ def build_router(w):
             else:item.update(review_state='\uac80\ud1a0 \uc804',confirmed_by=None,confirmed_at=None)
             item.update(version=item['version']+1,human_edited=True,updated_at=w.now(),updated_by=actor['id'])
             w.save(c,'change_event',item)
+            review_log.log(w,c,{'검토 전':'확인취소'}.get(body.action,body.action),item,m,actor,via=body.via or 'single')
             if controlled:
                 record(w,c,p,'변경 항목 확인 취소' if body.action=='검토 전' else '변경 항목 제외',
                        actor['id'],mid=m['id'],title=m['title'],detail=item['title'],reason=body.reason)

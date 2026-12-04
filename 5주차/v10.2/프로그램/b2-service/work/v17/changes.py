@@ -1,9 +1,10 @@
 """Source-backed business-change records, visible without a separate approval step."""
-import hashlib,json,re,time
+import copy,hashlib,json,re,time
 from fastapi import APIRouter,Depends,HTTPException
 from pydantic import BaseModel,ConfigDict,Field
 from work.v17.documents import notify
 from work.v17.intake_review import active
+from work.v3 import review_log
 from work.v17.change_categories import BASE_CATEGORIES, clean_name, category_names, extraction_category
 
 CATEGORIES=BASE_CATEGORIES
@@ -77,7 +78,7 @@ def review_changes(w,c,m,items,actor):
  w.project(c,m['project_id'],actor,True);active(m)
  if len({x.id for x in items})!=len(items):raise HTTPException(422,'변경 항목이 중복되었습니다.')
  for choice in items:
-  item=w.read(c,'change_event',choice.id);w.version(item,choice.version)
+  item=w.read(c,'change_event',choice.id);w.version(item,choice.version);prior=copy.deepcopy(item)
   if item['meeting_id']!=m['id'] or item['project_id']!=m['project_id']:raise HTTPException(422,'이 회의록의 변경만 함께 검토할 수 있습니다.')
   if item['review_state']!='검토 전' or item.get('superseded_by_revision'):raise HTTPException(409,'이미 처리된 후보입니다. 최신 목록을 열어 주세요.')
   if choice.action=='defer':item['deferred_by']=actor['id']
@@ -91,6 +92,10 @@ def review_changes(w,c,m,items,actor):
    confirm_change(w,c,item,actor)
   else:raise HTTPException(422,'기록·나중에 확인·제외 중 선택해 주세요.')
   item['version']+=1;w.save(c,'change_event',item)
+  if choice.action!='defer':
+   edited=choice.action=='record' and any(prior.get(k)!=item.get(k) for k in review_log.FIELDS)
+   if edited:review_log.log(w,c,'수정',item,m,actor,before=prior,via='group')
+   review_log.log(w,c,'제외' if choice.action=='exclude' else '확인',item,m,actor,before=prior,via='group')
 
 _DELIVERY=re.compile(r'(?:장비)?(?:납기|납품|출하)(?:일정|일|날짜|예정일|시점)?')
 def suggest_topic(title,topics):
@@ -901,7 +906,7 @@ def build_router(w):
  def create(body:Change,actor=Depends(w.user)):
   with w.connect() as c:
    item=validate(c,body,actor);item.update(id=w.uid(),review_state='검토 전',origin='직접 기록',created_at=w.now(),version=1)
-   w.save(c,'change_event',item)
+   w.save(c,'change_event',item);review_log.log(w,c,'추가',item,actor=actor)
   return item
  @r.patch('/changes/{cid}')
  def edit(cid,body:Change,actor=Depends(w.user)):
@@ -911,8 +916,9 @@ def build_router(w):
    if item['review_state']=='확인됨':raise HTTPException(409,'변경이력 화면에서 확인 취소 요청을 보내 주세요.')
    payload=validate(c,body,actor)
    if payload['project_id']!=item['project_id']:raise HTTPException(422,'다른 프로젝트로 옮길 수 없습니다.')
-   archive_record(w,item,actor,'수정')
+   prior=copy.deepcopy(item);archive_record(w,item,actor,'수정')
    item.update(payload,version=item['version']+1,review_state='검토 전',human_edited=True);w.save(c,'change_event',item)
+   review_log.log(w,c,'수정',item,actor=actor,before=prior)
   return item
  @r.post('/changes/{cid}/decision')
  def decide(cid,body:Decision,actor=Depends(w.user)):
@@ -932,5 +938,6 @@ def build_router(w):
    elif body.action=='confirm':confirm_change(w,c,item,actor)
    else:raise HTTPException(422,'처리 방식을 확인해 주세요.')
    item['version']+=1;w.save(c,'change_event',item)
+   if body.action in ('confirm','exclude'):review_log.log(w,c,'확인' if body.action=='confirm' else '제외',item,actor=actor)
   return item
  return r
