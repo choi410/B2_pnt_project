@@ -20,7 +20,7 @@ import re
 import time
 from pathlib import Path
 
-VERSION = 'state-judge-2'
+VERSION = 'state-judge-3'
 EXAMPLES = Path(__file__).with_name('state_examples.json')
 
 
@@ -43,7 +43,11 @@ _GUARD = re.compile(
     r'검토|회신|확인\s*(?:후|한\s*(?:뒤|다음)|하고|해\s*보)|상의|의견을\s*모|가능\s*여부|가능할까요|있을까요|있는지|어떠신지|'
     r'할까요|드릴까요|\?|다만|단서|조건|전제|예산|견적|단가|비용\s*협의|'
     r'(?:으면|다면|라면|하면|되면|이면|나면|보면)(?=[\s,]|$)|(?:한|된|끝난|마친|통과한)\s*(?:뒤|후|다음)|'
-    r'보류|철회|취소|미루|멈춰|재검토|재논의|아니|어렵|않|못\s|없던|거두|거둬|거둔|접수|요청은\s*(?:빼|내려|접)')
+    r'보류|철회|취소|미루|멈춰|재검토|재논의|아니|어렵|않|못\s|없던|거두|거둬|거둔|접수|요청은\s*(?:빼|내려|접)|셔야|어야\s*(?:최종|발주|진행|가능)')
+# 이미 끝난 승인("견적 승인 났습니다")과 "문제없으면"은 조건이 아니다. 막는 표현을 보기 전에 지운다.
+_PAST_OK = re.compile(r'(?:견적|예산|비용|금액)[^.?!]{0,10}?승인\s*(?:이\s*)?(?:났|됐|되었|받았|완료)[^.?!]*[.!]?|문제\s*(?:가\s*)?없으면')
+# 회사 양식은 pnt 줄이 고객사 줄 위에 온다. pnt가 아래 고객 요청에 '반영하겠습니다'로 답한 경우.
+_COMMIT = re.compile(r'(?:반영|변경|적용|진행|조정|맞추|바꾸|바꿔\s*드리)\S*\s*(?:하겠|드리겠|겠)')
 _EXPLICIT = re.compile(r'합의|확정|결정|승인|동의')
 _SPEAKER = re.compile(r'^\s*\[([^\]]{1,12})\]')
 _NUM = re.compile(r'\d+(?:[.,]\d+)*')
@@ -110,10 +114,18 @@ def verify(answer, item, block):
     texts = {x['id']: x['text'] for x in block}
     if not accept or not value or accept not in texts or value not in texts:
         return False, 'no_citation'
-    if ids.index(accept) < ids.index(value):
-        return False, 'accept_before_value'
     accept_text = _plain(texts[accept])
-    if _GUARD.search(accept_text):
+    if ids.index(accept) < ids.index(value):
+        # 예외: [pnt] 줄이 값을 그대로 적고 '반영하겠습니다'처럼 약속하고, 바로 아래 [고객사] 줄이 그 값을 요청한 경우.
+        reply = (_speaker(texts[accept]) == 'pnt' and _speaker(texts[value]) == '고객사' and _COMMIT.search(accept_text)
+                 and ids.index(value) - ids.index(accept) == 1
+                 and not re.search(r'검토|회신|확인|\?|보류|철회|취소|어렵|않|못|조건|다만|가능\s*여부|할까요|있을까요', _plain(texts[value]))
+                 and (_nums(item.get('after'))[-1:] and _nums(item.get('after'))[-1] in _nums(accept_text)
+                      or not _nums(item.get('after')) and re.sub(r'\s+', '', str(item.get('after') or '')) and
+                      re.sub(r'\s+', '', str(item.get('after'))) in re.sub(r'\s+', '', accept_text)))
+        if not reply:
+            return False, 'accept_before_value'
+    if _GUARD.search(_PAST_OK.sub(' ', accept_text)):
         return False, 'guarded_accept'
     if accept != value and _speaker(texts[accept]) == _speaker(texts[value]) and not _EXPLICIT.search(accept_text):
         return False, 'same_speaker'

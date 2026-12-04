@@ -25,3 +25,25 @@ def test_several_values_in_one_cell_are_not_promoted():
 def test_indirect_agreement_still_promoted():
     b = L('[pnt] 22 N 조건으로 시험했고 텔레스코핑 없었습니다.', '[고객사] 그럼 22로 정하겠습니다.')
     assert verify(AGREE('L2', 'L1', '22 N'), {'after': '22 N'}, b) == (True, 'ok')
+
+
+def test_pnt_commitment_above_customer_request_is_agreement():
+    b = L('1. 건조 풍량', '[pnt] 팬 용량 내라 문제없습니다. 2,200 CMH로 반영하겠습니다.', '[고객사] 풍량을 좀 올려 주셨으면 합니다. 지금 1,800인데 2,200 정도요.')
+    assert verify(AGREE('L2', 'L3', '2,200 CMH'), {'after': '2,200 CMH'}, b) == (True, 'ok')
+    b = L('1. 권취 방향', '[pnt] 가이드 롤 위치 변경으로 가능합니다. 하권으로 반영하겠습니다.', '[고객사] 권취 방향을 상권에서 하권으로 바꿔 주세요.')
+    assert verify(AGREE('L2', 'L3', '하권'), {'after': '하권'}, b) == (True, 'ok')
+    # 고객이 아래에서 검토·회신을 말하면 합의가 아니다.
+    b = L('1. 폭', '[pnt] 30 mm로 반영하겠습니다.', '[고객사] 30 mm는 검토 후 회신드리겠습니다.')
+    assert verify(AGREE('L2', 'L3', '30'), {'after': '30 mm'}, b)[0] is False
+    # pnt 혼자 '반영하겠습니다'(고객 줄 없음)는 여전히 순서 위반
+    b = L('1. 폭', '[pnt] 30 mm로 반영하겠습니다.', '[pnt] 30 mm 도면 반영 예정입니다.')
+    assert verify(AGREE('L2', 'L3', '30'), {'after': '30 mm'}, b)[0] is False
+
+
+def test_past_approval_is_not_a_condition_but_must_do_is():
+    b = L('1. 로딩량 편차', '[pnt] ±1.5 % 달성하려면 슬롯다이 교체가 필요합니다.', '[고객사] 견적 승인 났습니다. 말씀하신 대로 ±1.5로 가겠습니다.')
+    assert verify(AGREE('L3', 'L2', '±1.5'), {'after': '±1.5 %'}, b) == (True, 'ok')
+    b = L('1. 코팅 방식', '[고객사] 비용은 승인됐습니다. 일정은 3주 말고 2주 안으로 줄여 주셔야 최종 발주 가능합니다. 연속으로 결정합니다.')
+    assert verify(AGREE('L2', 'L2', '연속'), {'after': '연속'}, b)[0] is False
+    b = L('1. 단가', '[고객사] 견적 받아 보고 결정하겠습니다. 30으로 하죠.')
+    assert verify(AGREE('L2', 'L2', '30'), {'after': '30'}, b)[0] is False

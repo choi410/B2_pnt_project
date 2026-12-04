@@ -243,6 +243,10 @@ def _extract_validated(w,source_lines,topics,on_phase=None,use_cache=True):
     # 규칙 점검: 양식 칸(담당·비고)을 변경으로 착각한 기록과 원문에 없는 값을 버린다(v9 2026-12-02에서 옮김).
     from work.v3.form_rules import clean
     items,dropped=clean(items,source_lines);metrics['rule_dropped']=dropped
+    # v10.2 값 보정: 철회·보류의 앞뒤 바뀜, "N에서 M으로"의 이전 값, 새 값 칸의 단어·문장(근거 줄의 값만 씀).
+    from work.v3 import value_fix
+    if value_fix.enabled():
+        items=value_fix.apply(items,source_lines);metrics['value_fixed']=sum(1 for x in items if x.get('value_fix'))
     # v10.2 상태 2단계 판단: '요청'으로 남은 항목만 다시 묻고, 수락 줄을 인용하고 규칙 점검을 통과해야 합의로 올린다.
     from work.v3 import state_judge
     try:
@@ -278,7 +282,8 @@ def extract(w,source_lines,topics,on_phase=None):
     from work.v17 import llm
     enabled=analysis_cache.root() is not None and not llm.available()
     from work.v3 import state_judge
-    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.VERSION if state_judge.enabled() else '')}
+    from work.v3 import value_fix
+    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.VERSION if state_judge.enabled() else '')+('+'+value_fix.VERSION if value_fix.enabled() else '')}
     started=time.perf_counter()
     cached=analysis_cache.read('meeting-extraction',inputs) if enabled else None
     if cached:
