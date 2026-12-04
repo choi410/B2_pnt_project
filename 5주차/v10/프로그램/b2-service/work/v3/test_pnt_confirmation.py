@@ -73,3 +73,23 @@ def test_recover_one_work_candidate_from_clear_form_fields():
     assert (recovered["evidence"], recovered["owner_id"], recovered["due"]) == (["L1"], "p1", "2026-06-10")
     assert len(list(link_followup_fields([recovered], lines, people))) == 1
 
+
+
+def test_excluded_request_is_withdrawn_not_confirmed():
+    # 2026-12-02: '채택하지 않음' 문장에 확정을 붙였던 가상 회의록에서 4B가 거절된 값을 확정으로 기록했다.
+    lines = [
+        {"id": "L1", "text": "[고객사 공정기술팀] 라인 속도 110 m/min 대응 요청 (담당 윤서진 · 비고 신규)"},
+        {"id": "L2", "text": "[pnt 설계팀] 라인 속도 110 m/min 요청은 끝단 품질을 보증하기 어려워 이번 범위에서 제외 (담당 최인혁 · 비고 제외)"},
+    ]
+    for evidence in (["L1"], ["L1", "L2"], ["L2"]):
+        item = {"after": "110 m/min", "business_state": "확정", "evidence": evidence}
+        out = apply_remarks([item], lines)[0]
+        assert out["business_state"] == "철회" and out["form_state"] == "제외"
+
+
+def test_department_speakers_are_one_party():
+    assert pnt_form._speaker("[pnt 설계팀] 문장") == pnt_form._speaker("[pnt 품질·CS팀] 문장") == "pnt"
+    assert pnt_form._speaker("[고객사 공정기술팀] 문장") == "고객사"
+    assert pnt_form.is_statement("[협력사 정밀다이텍] 슬롯다이 입고 지연")
+    text = "[pnt 설계팀] 가 (담당 최인혁 · 비고 확정) [고객사 공정기술팀] 나 (담당 윤서진)"
+    assert pnt_form.plain_text(text).splitlines()[1].startswith("[고객사 공정기술팀]")

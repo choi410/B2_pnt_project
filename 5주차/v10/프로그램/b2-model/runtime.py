@@ -96,6 +96,12 @@ _CHATML=re.compile(r'<\|im_start\|>(system|user|assistant)\n(.*?)<\|im_end\|>',r
 # consistency 67% -> 100% without it, same speed). B2_ENGINE_CACHE_PROMPT=1 turns reuse back on.
 _CACHE_PROMPT=__import__('os').environ.get('B2_ENGINE_CACHE_PROMPT','0')=='1'
 
+# Input limit for one prompt. The llama.cpp engine runs 2 slots of 16,384 tokens; keep room for
+# up to ~5,000 generated tokens. The in-process transformers fallback keeps the old 4,096 limit.
+ENGINE_INPUT_LIMIT=int(os.environ.get('B2_ENGINE_INPUT_LIMIT') or 11000)
+def input_limit(model=None):
+    return ENGINE_INPUT_LIMIT if getattr(model,'engine',None)=='llama.cpp' else 4096
+
 class LlamaModel:
     """Minimal stand-in for AutoModelForCausalLM.generate() backed by llama-server.
 
@@ -253,8 +259,8 @@ def encode_prompt(tokenizer,messages):
 
 def infer(tokenizer,model,messages,max_new_tokens=550):
     ids=encode_prompt(tokenizer,messages).to('cuda')
-    if ids.shape[1]>4096:
-        raise ValueError(f'Input has {ids.shape[1]} tokens; limit 4096. No silent truncation.')
+    if ids.shape[1]>input_limit(model):
+        raise ValueError(f'Input has {ids.shape[1]} tokens; limit {input_limit(model)}. No silent truncation.')
     torch.cuda.synchronize()
     start=time.perf_counter()
     with torch.inference_mode():

@@ -20,6 +20,7 @@ state. The service keeps four states, so each maps to one, and the form's own wo
 import re
 
 STATE = {'확정': '확정', '완료': '확정', '합격': '확정', '검토 중': '요청', '조치 중': '요청', '미달': '요청',
+         '제외': '철회',   # 채택하지 않은 요청·검토안: 바뀐 것이 없으므로 철회와 같이 다루고 화면에는 '제외'를 남긴다
          '보류': '보류', '철회': '철회'}
 KIND = ('신규', '변경', '유지')
 PRESERVE_FREE_REMARKS = True
@@ -41,7 +42,7 @@ _TENTATIVE = re.compile(r'미확정|아직|(?:검토|논의|승인|확정|합의
 _DISPOSITION_END = re.compile(r'(보류|철회|취소)\s*(?:하기로\s*(?:최종\s*)?'
                               r'(?:결정|합의|확정))?(?:합니다|한다|함|했다|했습니다|하였다|'
                               r'하였습니다|하며|하고|했음)\s*$')
-_NOT_CONFIRMED = re.compile(r'보류|철회|취소|(?:확정|합의|결정|승인).{0,14}(?:않|못|아니)')
+_NOT_CONFIRMED = re.compile(r'보류|철회|취소|제외|채택하지\s*않|(?:확정|합의|결정|승인).{0,14}(?:않|못|아니)')
 _REQUEST_END = re.compile(r'주(?:세요|십시오|시기\s*바랍니다)|바랍니다|부탁(?:드립니다|합니다)|'
                           r'좋겠습니다|요청합니다|제안합니다')
 _SENTENCE_BREAK = re.compile(r'(?<!\d)[.!?]|[.!?](?!\d)|\n')
@@ -306,7 +307,7 @@ def _supports_confirmation(text, after, *, reply=False):
     body = _plain(text)
     remark = _REMARK.search(text)
     after = _tight(after)
-    value = re.compile(r'(?<![\d.,])' + re.escape(after) + r'(?![\d.,])') if after else None
+    value = re.compile(r'(?<!\d)(?<!\d[.,])' + re.escape(after) + r'(?![.,]?\d)') if after else None
     # A structured confirmation cell is explicit, unless the statement contradicts it.
     if remark and remark[1] == '확정' and not _NOT_CONFIRMED.search(body):
         if not _REQUEST_END.search(body) and not _TENTATIVE.search(body):
@@ -334,7 +335,7 @@ def _stated_disposition(text, after):
     """A decision to defer or withdraw the cited value is itself a disposition."""
     if not after:
         return None
-    value = re.compile(r'(?<![\d.,])' + re.escape(_tight(after)) + r'(?![\d.,])')
+    value = re.compile(r'(?<!\d)(?<!\d[.,])' + re.escape(_tight(after)) + r'(?![.,]?\d)')
     states = set()
     for sentence in _SENTENCE_BREAK.split(_plain(text)):
         if _TENTATIVE.search(sentence):
@@ -347,8 +348,12 @@ def _stated_disposition(text, after):
 
 
 def _speaker(text):
+    """The party of a form statement: '[pnt 설계팀]' and '[pnt 품질·CS팀]' are both 'pnt'."""
     match = _SPEAKER.match(text)
-    return _tight(match[0]).strip('[]').casefold() if match else ''
+    if not match:
+        return ''
+    label = match[0].strip().strip('[]').strip()
+    return (label.split()[0] if label else '').casefold()
 
 
 def _numeric_value(text):
@@ -360,7 +365,7 @@ def _indirect_agreement(order, texts, ids, item, remarks):
     after = _tight(item.get('after'))
     if not after or item.get('business_state') in ('보류', '철회'):
         return ()
-    value = re.compile(r'(?<![\d.,])' + re.escape(after) + r'(?![\d.,])')
+    value = re.compile(r'(?<!\d)(?<!\d[.,])' + re.escape(after) + r'(?![.,]?\d)')
     numbers = _numeric_value(after)
 
     def same_value(text):
@@ -496,7 +501,8 @@ def uncovered(items, source_lines):
 
 
 _ANY_TAIL = re.compile(r'\s*\(((?:담당|일정|비고) [^()]*)\)')
-_ANY_SPEAKER = re.compile(r'(^|(?<=[.\s]))\[(?:고객사|협력사|pnt|PNT|Pnt)\]\s*')
+_PARTY = r'(?:고객사|협력사|pnt|PNT|Pnt)(?:\s+[^\]\s][^\]]{0,10})?'   # '[pnt 설계팀]', '[고객사 공정기술팀]', '[협력사 정밀다이텍]'
+_ANY_SPEAKER = re.compile(r'(^|(?<=[.\s]))\[' + _PARTY + r'\]\s*')
 
 
 def plain_text(text):
@@ -508,11 +514,11 @@ def plain_text(text):
     if not _ANY_TAIL.search(text) and not _ANY_SPEAKER.search(text):
         return text
     text = re.sub(r'(\((?:담당|일정|비고) [^()]*\))[ \t]+(?=\S)', r'\1\n', text.strip())   # after a statement's tail
-    text = re.sub(r'(?<=\S)[ \t]+(?=\[(?:고객사|협력사|pnt|PNT|Pnt)\] )', '\n', text)        # before the next speaker
+    text = re.sub(r'(?<=\S)[ \t]+(?=\[' + _PARTY + r'\] )', '\n', text)        # before the next speaker
     return text + '\n'
 
 
-_NOTE_KIND = {'확정': '결정', '완료': '결정', '합격': '결정', '보류': '결정', '철회': '결정',
+_NOTE_KIND = {'확정': '결정', '완료': '결정', '합격': '결정', '보류': '결정', '철회': '결정', '제외': '결정',
               '검토 중': '추가 확인', '조치 중': '추가 확인', '미달': '추가 확인'}
 
 

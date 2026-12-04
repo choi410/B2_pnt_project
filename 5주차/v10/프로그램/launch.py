@@ -80,6 +80,7 @@ def environment():
     if engine:
         # The 9B model has its own vocabulary, so the analysis talks to it with chat messages.
         env.update(B2_ENGINE_URL=engine, B2_CHAT_ENGINE_URL=engine, B2_ENGINE_MODE='chat')
+        env['B2_ENGINE_MODEL'] = engine_model().name   # analysis cache key: a model swap re-analyses
     return env
 
 

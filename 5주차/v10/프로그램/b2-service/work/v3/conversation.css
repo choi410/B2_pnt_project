@@ -237,3 +237,61 @@ body:has(.chat-dialog){overflow:hidden}
 .chat-similar-card time,.chat-similar-card dt{color:var(--muted);font-size:.85em}
 .chat-similar-card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0}
 .chat-similar-card dd{margin:0}
+
+/* 채팅창 회의록 등록 (v9 + 2026-12-02) */
+.chat-center{position:relative}
+.chat-center.dragging .chat-messages{opacity:.35}
+.chat-drop-hint{position:absolute;inset:12px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--blue);border-radius:14px;background:color-mix(in srgb,var(--base) 80%,transparent);color:var(--blue);pointer-events:none}
+.chat-attach{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:8px;color:var(--muted);background:transparent}
+.chat-attach:hover:not(:disabled){color:var(--ink);background:var(--line)}
+.chat-upload-card{max-width:760px;margin:14px auto;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--base)}
+.chat-upload-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chat-upload-head .icon-button{margin-left:auto}
+.chat-upload-note{font-size:.8rem;color:var(--muted);margin:0 0 10px}
+.chat-upload-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.chat-upload-rows>li{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.chat-upload-rows label{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--muted)}
+.chat-upload-rows input,.chat-upload-rows select{font-size:.9rem;color:var(--ink);background:var(--panel,var(--base));border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.chat-upload-pair{display:grid;grid-template-columns:160px 1fr;gap:10px}
+.chat-upload-rows.done>li{flex-direction:column;gap:2px}
+.chat-upload-rows.done span{display:flex;align-items:center;gap:6px}
+.chat-upload-rows.done small{color:var(--muted);font-size:.75rem}
+.chat-upload-open{align-self:flex-start;display:inline-flex;align-items:center;gap:3px;font-size:.75rem;color:var(--blue);background:none;padding:0}
+.chat-upload-errors{list-style:none;margin:0 0 8px;padding:0;font-size:.78rem;color:var(--amber)}
+.chat-upload-errors li{display:flex;gap:6px;align-items:center}
+.chat-upload-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.chat-upload-bulk{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-weight:600;font-size:.92em}
+.chat-upload-bulk select{flex:1;min-width:0}
+.chat-upload-near{display:grid;gap:6px;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--panel-soft,rgba(127,127,127,.06))}
+.chat-upload-near>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-upload-near em{font-style:normal;font-size:.82em;opacity:.7;min-width:28px}
+.chat-upload-near span{flex:1;min-width:0}
+.chat-upload-near button{border:1px solid var(--line,#ccc);background:transparent;border-radius:8px;padding:4px 10px;cursor:pointer;color:inherit;font:inherit;font-size:.9em}
+.chat-upload-near .chat-upload-new{justify-self:start}
+.chat-upload-links{display:flex;gap:10px;flex-wrap:wrap}
+/* Home question box: file attach button inside the one-line field, dashed border while dragging a file. */
+.ask-box .ask-attach{display:grid;place-items:center;flex:none;width:32px;height:32px;margin-left:6px;border-radius:8px;color:var(--muted)}
+.ask-box .ask-attach:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.ask-box .ask-attach+input+textarea{padding-left:6px}
+.ask-box.dragging{border-color:var(--blue);border-style:dashed}
+/* '원본' 탭: 엑셀 회의록 원본 */
+.xl-wrap{margin-top:8px}
+.xl-caption{margin:0 0 8px;font-size:.85rem}
+.xl-scroll{overflow:auto;max-height:calc(100vh - 260px);background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+.xl-sheet{table-layout:fixed;border-collapse:collapse;color:#111;font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10pt}
+.xl-sheet td{padding:1px 4px;white-space:nowrap;overflow:visible;border:0;line-height:1.25}
+.xl-sheet td.wrap{white-space:pre-wrap;overflow:hidden}
+.xl-sheet td.bt{border-top:1px solid #444}.xl-sheet td.bb{border-bottom:1px solid #444}
+.xl-sheet td.bl{border-left:1px solid #444}.xl-sheet td.br{border-right:1px solid #444}
+.xl-sheet td.clip{overflow:hidden}
+.xl-sheet .xl-flow{overflow:hidden;white-space:nowrap}
+.xl-sheet tr.xl-hl td{background:#fff3a3 !important}
+.chat-case-steps{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:5px}
+.chat-case-steps li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:baseline;font-size:.93em;line-height:1.45}
+.chat-case-steps b{font-size:.82em;font-weight:700;padding:1px 6px;border-radius:6px;text-align:center;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.chat-case-steps li[data-role="문제"] b,.chat-case-steps li[data-role="재발"] b{background:color-mix(in srgb,#d14343 16%,transparent);color:#b42318}
+.chat-case-steps li[data-role="결과"] b{background:color-mix(in srgb,#1a9b5a 16%,transparent);color:#127a46}
+.chat-case-steps small{color:var(--muted);font-size:.8em;white-space:nowrap}
+.chat-quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chat-quick-replies button{border:1px solid var(--line,#ccc);background:var(--chrome,#fff);color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:.92em;cursor:pointer}
+.chat-quick-replies button:hover:not(:disabled){border-color:var(--ink)}

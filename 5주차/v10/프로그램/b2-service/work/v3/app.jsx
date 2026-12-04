@@ -37,6 +37,11 @@ import {
 } from "lucide-react";
 import logo from "./assets/pnt-logo.png";
 import { QuestionPanel } from "./conversation_panel";
+import { MINUTES_ACCEPT } from "./chat_upload";
+import { SheetOriginal } from "./sheet_original";
+// 엑셀로 올리고 웹에서 본문을 고치지 않은 회의록은 검수 탭 왼쪽도 엑셀 원본으로 보여 준다.
+const sheetSource = (m) => ["xls", "xlsx", "xlsm"].includes(m?.source_type) && !(m?.revision > 1);
+import { Paperclip } from "lucide-react";
 import { HistoryToolbar } from "./history_toolbar";
 import { ProjectSelector } from "./project_selector";
 import { HistoryCategoryEditor } from "./history_category_editor";
@@ -1489,6 +1494,9 @@ function App() {
   let [chatRail, setChatRail] = (0, React.useState)("new");
   let [questionOpen, setQuestionOpen] = (0, React.useState)(!1),
     [heroDraft, setHeroDraft] = (0, React.useState)(""),
+    [heroFiles, setHeroFiles] = (0, React.useState)(null),
+    [heroDrag, setHeroDrag] = (0, React.useState)(!1),
+    heroFileInput = (0, React.useRef)(null),
     [railClosed, setRailClosed] = (0, React.useState)(() => {
       try { return localStorage.getItem("pnt-v83-rail") === "closed"; } catch (c) { return !1; }
     }),
@@ -2056,12 +2064,36 @@ function App() {
                 {(pid ? et(pid) + " 회의록 " : "회의록 ") + D.meetings.filter((m) => !pid || m.project_id === pid).length + "건을 읽고, 원문 근거와 함께 답합니다."}
               </p>
               <form
-                className="ask-box"
+                className={"ask-box" + (heroDrag ? " dragging" : "")}
+                onDragOver={(c) => { if ([...(c.dataTransfer?.types || [])].includes("Files")) { c.preventDefault(); setHeroDrag(!0); } }}
+                onDragLeave={(c) => { if (!c.currentTarget.contains(c.relatedTarget)) setHeroDrag(!1); }}
+                onDrop={(c) => {
+                  if (!c.dataTransfer?.files?.length) return;
+                  c.preventDefault();
+                  setHeroDrag(!1);
+                  setHeroFiles({ files: [...c.dataTransfer.files], at: Date.now() });
+                  setQuestionOpen(!0);
+                }}
                 onSubmit={(c) => {
                   c.preventDefault();
                   askAi(heroDraft);
                 }}
               >
+                <button type="button" className="ask-attach" aria-label="회의록 파일 첨부" title="회의록 파일 첨부 (.xls, .xlsx, .docx, .pdf, .txt) · 끌어다 놓아도 됩니다" onClick={() => heroFileInput.current?.click()}>
+                  <Paperclip size={17} />
+                </button>
+                <input
+                  ref={heroFileInput}
+                  type="file"
+                  multiple
+                  hidden
+                  accept={MINUTES_ACCEPT}
+                  onChange={(c) => {
+                    const files = [...(c.target.files || [])];
+                    c.target.value = "";
+                    if (files.length) { setHeroFiles({ files, at: Date.now() }); setQuestionOpen(!0); }
+                  }}
+                />
                 <textarea
                   rows={1}
                   value={heroDraft}
@@ -3131,17 +3163,19 @@ function App() {
                 className={tab === "ai" ? "active" : ""}
                 onClick={() => setTab("ai")}
               >
-                {"AI 정리"}
+                {"원본"}
               </button>
               <button
                 className={tab === "source" ? "active" : ""}
                 onClick={() => setTab("source")}
               >
-                {"원본"}
+                {"검수"}
               </button>
               <span>{Br(meeting)}</span>
             </div>
             {tab === "ai" ? (
+              <SheetOriginal meeting={meeting} />
+            ) : tab === "summary" ? (
               <React.Fragment>
                 <div className="analysis-status" aria-live="polite">
                   {at(meeting) ? (
@@ -3296,7 +3330,9 @@ function App() {
                   </a>
                 </div>
                 <div className="ai-layout">
-                  {sourceText || !meeting.has_pdf ? (
+                  {!sourceText && sheetSource(meeting) ? (
+                    <SheetOriginal meeting={meeting} focus={focus} review={true} />
+                  ) : sourceText || !meeting.has_pdf ? (
                     <article className="paper source-lines">
                       {meeting.revision > 1 && (
                         <p className="muted">
@@ -4881,6 +4917,14 @@ function App() {
         onOpenProject={(c) => {
           (setQuestionOpen(!1), setPid(c), setTopic(""), Be("changes"));
         }}
+        onRefresh={() => he().catch(() => {})}
+        onOpenMeeting={(c) => {
+          setQuestionOpen(!1);
+          ff(c).catch((y) => setToast(y.message));
+        }}
+        pendingOf={(c) => workflow.pend(D)[c] || 0}
+        incomingFiles={heroFiles}
+        onFilesTaken={() => setHeroFiles(null)}
       />
       {modal?.type === "changeEdit" && (
         <HistoryEditor

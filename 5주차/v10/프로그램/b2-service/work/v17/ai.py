@@ -48,7 +48,7 @@ kind는 업무 또는 확인사항이다. evidence에는 해당 항목이 적힌
  if include_overview:system+=' summary에는 핵심 논의 3~5개를, decisions에는 명시적으로 합의한 결정만 넣는다. 보류·검토 예정은 결정으로 단정하지 않는다. 각 항목에는 text와 원문 evidence를 넣고, 해당 내용이 없으면 빈 배열을 쓴다. overall에는 회의 전체 흐름을 2~3개의 완결된 문장으로 요약한다. 원문에 있는 사실만 쓰고 이름·숫자·날짜를 바꾸지 않으며 추측을 덧붙이지 않는다.'
  messages=[{'role':'system','content':system},{'role':'user','content':json.dumps({'people':people,'source_lines':source_lines,'output_schema':schema},ensure_ascii=False)}]
  ids=encode_prompt(shared._tokenizer,messages).to('cuda')
- if ids.shape[1]>4096:raise ValueError('분석 가능한 길이를 넘었습니다. 회의 안건을 나누어 등록해 주세요.')
+ if ids.shape[1]>__import__('runtime').input_limit(shared._model):raise ValueError('분석 가능한 길이를 넘었습니다. 회의 안건을 나누어 등록해 주세요.')
  preparation_seconds=time.perf_counter()-prep_started
  first_token_seconds=None
  class FirstToken:

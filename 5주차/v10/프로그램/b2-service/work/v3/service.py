@@ -974,6 +974,10 @@ def build_router(w):
                     m.update(queue_fields(m,history),registration_batch_id=batch_id,registration_batch_at=batch_at)
                     register_revision(m);w.save(c,'meeting',m);d['meeting_id']=mid;d['preview_finished']=True;w.save(c,'import',d);jobs.append((mid,job,bool(d.get('docx'))));result.append({'id':mid,'duplicate':False})
                 except HTTPException as exc:errors.append({'id':item.id,'error':str(exc.detail)})
+        # 분석은 같은 프로젝트의 앞선 회의 기록을 '이전 값'으로 쓰므로, 올린 순서와 관계없이 회의일·차수 순으로 분석한다.
+        with w.connect() as c:
+            order={mid:(m.get('date') or '9999',int(n.group(1)) if (n:=re.search(r'(\d+)\s*차',m.get('filename') or m.get('title') or '')) else 10**6,m.get('filename') or '') for mid,_,_ in jobs for m in [w.read(c,'meeting',mid)]}
+        jobs.sort(key=lambda x:order[x[0]])
         for mid,job,word in jobs:
             w.POOL.submit(run_analysis,w,mid,job)
             if word:w.PREVIEW_POOL.submit(w.convert_background,mid)
@@ -1089,6 +1093,15 @@ def build_router(w):
         path=Path(m.get('original_path') or m.get('docx') or m.get('txt') or m.get('pdf') or '-')
         if not path.is_file():raise HTTPException(404,'원본 파일을 찾지 못했습니다.')
         return FileResponse(path,filename=m.get('filename') or m['title']+path.suffix)
+    @r.get('/meetings/{mid}/sheet')
+    def sheet(mid,actor=Depends(w.user)):
+        # '원본' 탭: 엑셀 회의록 원본을 셀 격자로 돌려준다(병합·테두리·열 너비). 엑셀이 아니면 sheet=None.
+        from work.v3 import sheet_view
+        with w.connect() as c:m=w.read(c,'meeting',mid);w.project(c,m['project_id'],actor);active(m)
+        path=Path(m.get('original_path') or '-')
+        if not path.is_file() or path.suffix.lower() not in ('.xls','.xlsx','.xlsm'):return {'sheet':None}
+        try:return {'sheet':sheet_view.read(path),'filename':m.get('filename') or path.name}
+        except Exception as exc:raise HTTPException(422,'엑셀 원본을 읽지 못했습니다: '+type(exc).__name__)
     @r.patch('/meetings/{mid}/note')
     def edit_note(mid,body:NoteEdit,actor=Depends(w.user)):
         with w.connect() as c:

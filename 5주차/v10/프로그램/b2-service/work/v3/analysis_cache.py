@@ -27,6 +27,8 @@ def signature():
         path = SERVICE / relative
         digest.update(relative.encode())
         digest.update(path.read_bytes() if path.is_file() else b'missing')
+    # The llama.cpp engine's model file (set by launch.py). Without it a model swap reused the old model's results.
+    digest.update(('engine-model:'+os.environ.get('B2_ENGINE_MODEL','')).encode())
     model = SERVICE.parent / 'b2-model'
     runtime = model / 'runtime.py'
     digest.update(runtime.read_bytes() if runtime.is_file() else b'missing-runtime')

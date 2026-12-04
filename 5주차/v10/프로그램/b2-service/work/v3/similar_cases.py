@@ -314,6 +314,42 @@ def _make_case(project, related, problems, actions, final_id, docs, sources):
             'action_source_id':case_sources[action[0]],'action_line_id':action[1]['id']}
 
 
+def _form_cases(docs, projects, wording, limit, sources, origin_ids):
+    """회의록 양식의 문제 → 원인 → 조치 → 결과 사례(form_cases). 검수 전 회의록에서도 찾는다."""
+    from work.v3 import form_cases
+    meetings = [{'id': mid, 'project_id': d['project_id'], 'date': d.get('date') or '', 'title': d.get('title') or '',
+                 'lines': retrieval.document_lines(d)} for mid, d in docs.items() if d['project_id'] in projects]
+    out = []
+    for case in form_cases.match(form_cases.build(meetings), wording, limit):
+        project = projects[case['project_id']]
+        by_meeting = defaultdict(dict)
+        for st in case['steps']:
+            by_meeting[st['meeting_id']][st['line_id']] = {'id': st['line_id'], 'text': st['text']}
+        sid_of = {}
+        for mid, lines in by_meeting.items():
+            sid = f'S{len(sources)+1}'
+            src = source_for(docs[mid], project, sid, sorted(lines.values(), key=lambda l: l['id']))
+            src['exact_highlights'] = src['line_ids']
+            sources.append(src)
+            sid_of[mid] = sid
+        steps = [{'role': st['role'], 'text': st['text'], 'date': st['date'], 'source_id': sid_of[st['meeting_id']]}
+                 for st in case['steps']]
+        problem = next(st for st in steps if st['role'] == '문제')
+        action = [st for st in steps if st['role'] == '조치'][-1]
+        results = [st for st in steps if st['role'] == '결과']
+        final = results[-1] if results else steps[-1]
+        action_step = next(st for st in case['steps'] if st['text'] == action['text'])
+        out.append({'project_id': project['id'], 'project_name': project['name'], 'date': final['date'],
+                    'summary': action['text'], 'problem': problem['text'], 'action': action['text'],
+                    'outcome': final['text'] if results else '', 'field': case['subject'],
+                    'timeline': [{'state': st['role'], 'date': st['date'], 'source_id': st['source_id']} for st in steps],
+                    'steps': steps, 'origin': 'form', 'resolved': case['resolved'],
+                    'source_ids': list(sid_of.values()), 'outcome_source_id': final['source_id'],
+                    'action_source_id': action['source_id'], 'action_line_id': action_step['line_id'],
+                    'current_project': project['id'] in origin_ids})
+    return out
+
+
 def _proposal(w, question, cases, sources, trace, *, compare_conditions=True):
     case = cases[0]
     sid = case['action_source_id']
@@ -417,6 +453,19 @@ def run(w,jid,origin_id):
                 case = _make_case(*history,docs,sources)
                 case['current_project'] = case['project_id'] in origin_ids
                 cases.append(case)
+        # 검수된 변경 이력으로 찾은 사례가 모자라면 회의록 양식의 문제 → 원인 → 조치 → 결과 사례로 채운다.
+        if len(cases)<3 and not general_only:
+            try:
+                seen={(c['project_id'],c['action']) for c in cases}
+                form_docs={mid:d for mid,d in docs.items() if d['project_id'] in projects}
+                for extra in _form_cases(form_docs,projects,wording,3-len(cases),sources,origin_ids):
+                    if (extra['project_id'],extra['action']) not in seen:cases.append(extra)
+                if any(c.get('origin')=='form' for c in cases):
+                    searched_meetings=max(searched_meetings,len(form_docs))
+                    progress['searched_meetings']=searched_meetings
+                trace('form_cases',matched=sum(1 for c in cases if c.get('origin')=='form'))
+            except Exception as exc:
+                trace('form_cases_failed',reason=type(exc).__name__)
         points,guidance = (_proposal(w,question,cases,sources,trace,compare_conditions=not support)
                            if cases and not ELECTRICAL_RISK.search(wording) else ([], ''))
         records = _related_records(supporting_docs,projects,origin_ids,wording,symptoms,
@@ -455,7 +504,8 @@ def run(w,jid,origin_id):
     except HTTPException as exc:
         questions.update(jid,state='failed',error=str(exc.detail))
     except Exception as exc:
-        trace('similar_case_failed',reason=type(exc).__name__)
+        import traceback
+        trace('similar_case_failed',reason=type(exc).__name__,detail=traceback.format_exc()[-600:])
         questions.update(jid,state='failed',error='유사 사례 검색을 마치지 못했어요. 잠시 후 다시 시도해 주세요.')
 
 

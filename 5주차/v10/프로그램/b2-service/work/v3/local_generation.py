@@ -23,7 +23,7 @@ def chat(messages,max_tokens,schema=None):
     started=time.perf_counter()
     if shared._model is None:shared._tokenizer,shared._model=load_base()
     ids=encode_prompt(shared._tokenizer,messages).to('cuda')
-    if ids.shape[1]>4096:raise ValueError('단계 판단에 사용할 원문이 너무 깁니다.')
+    if ids.shape[1]>__import__('runtime').input_limit(shared._model):raise ValueError('단계 판단에 사용할 원문이 너무 깁니다.')
     options={}
     if schema:
         from lmformatenforcer import JsonSchemaParser

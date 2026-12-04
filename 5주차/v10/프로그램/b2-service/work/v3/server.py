@@ -71,6 +71,18 @@ async def lifespan(app):
             for m in legacy.all_records(c,'meeting'):
                 if m.get('v3_job') and not m.get('deleted_at') and (m.get('registered_revision')!=m['revision'] or not any(r['number']==m['revision'] for r in m.get('revisions',[]))):
                     register_revision(m);legacy.save(c,'meeting',m)
+        # 재시작 때 끊긴 분석(대기·진행 중)을 이어서 돌린다. 앞선 회의 기록을 '이전 값'으로 쓰므로 프로젝트·회의일·차수 순으로 넣는다.
+        import re
+        from work.v3.service import run_analysis
+        with legacy.connect() as c:
+            # 기존 시작 단계(v17)가 끊긴 분석을 먼저 '서버 재시작으로 분석이 중단' 실패로 바꿔 두므로 그것도 다시 넣는다.
+            interrupted=lambda m:m.get('analysis_state') in ('queued','running') or (m.get('analysis_state')=='failed' and str(m.get('error') or '').startswith('서버 재시작으로 분석이 중단'))
+            stuck=[m for m in legacy.all_records(c,'meeting') if not m.get('deleted_at') and m.get('v3_job') and interrupted(m)]
+            for m in stuck:
+                m.update(analysis_state='queued',analysis_phase='queued',error='');legacy.save(c,'meeting',m)
+        nth=lambda m:int(n.group(1)) if (n:=re.search(r'(\d+)\s*차',m.get('filename') or m.get('title') or '')) else 10**6
+        for m in sorted(stuck,key=lambda m:(m['project_id'],m.get('date') or '9999',nth(m))):
+            legacy.POOL.submit(run_analysis,legacy,m['id'],m['v3_job'])
         yield
 app.router.lifespan_context=lifespan
 

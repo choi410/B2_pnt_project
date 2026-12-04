@@ -1,6 +1,7 @@
 import React,{useState,useEffect,useLayoutEffect,useRef} from 'react';
 import {createPortal} from 'react-dom';
-import {Sparkles,FileText,FolderOpen,Loader2,X,ArrowUp,ArrowUpRight,SquarePen,History,MoreHorizontal,Trash2,ChevronRight,Pencil,Search} from 'lucide-react';
+import {Sparkles,FileText,FolderOpen,Loader2,X,ArrowUp,ArrowUpRight,SquarePen,History,MoreHorizontal,Trash2,ChevronRight,Pencil,Search,Paperclip,Upload} from 'lucide-react';
+import {MinutesUploadCard,readMinutes,registerMinutes,minutesFiles,analysing,MINUTES_ACCEPT} from './chat_upload';
 import {api,Button,Modal} from './app';
 import {groupedChanges,groupedMeetings,matchingProjects} from './chat_results.mjs';
 
@@ -14,7 +15,7 @@ function progressLabel(message){
  return reviewed+' 중…';
 }
 const active=m=>!['done','failed'].includes(m.state);
-const canSubmitQuestion=text=>text.length>=2||/^[0-9]$/.test(text);
+const canSubmitQuestion=text=>text.length>=2||/^[0-9예네응]$/.test(text);   // 한 글자 답(원인 추적의 '예')도 보낸다
 const day=s=>s?s.slice(0,10).replaceAll('-','.'):'날짜 미정';
 const hour=s=>s?new Date(s).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
 function fitInput(el){if(!el)return;el.style.height='0px';const style=getComputedStyle(el);el.style.height=Math.min(parseFloat(style.maxHeight),Math.max(parseFloat(style.minHeight),el.scrollHeight))+'px'}
@@ -294,9 +295,10 @@ function SourceDialog({source,busy,error,onRetry,onClose,backgroundRef}){
  </div>,document.body);
 }
 
-export function QuestionPanel({D,open,close,onOpenProject}){
+export function QuestionPanel({D,open,close,onOpenProject,onOpenMeeting,pendingOf,onRefresh,incomingFiles,onFilesTaken}){
  const[list,setList]=useState([]),[thread,setThread]=useState(null),[draft,setDraft]=useState(''),[sending,setSending]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState('');
  const[side,setSide]=useState(null),[source,setSource]=useState(null),[sourceBusy,setSourceBusy]=useState(false),[sourceError,setSourceError]=useState(''),[menu,setMenu]=useState(''),[deleting,setDeleting]=useState(null),[deleteBusy,setDeleteBusy]=useState(false),[historyOpen,setHistoryOpen]=useState(false);
+ const[uploads,setUploads]=useState([]),[dragging,setDragging]=useState(false),fileInput=useRef(null);
  const[renaming,setRenaming]=useState(null),[renameBusy,setRenameBusy]=useState(false),[renameError,setRenameError]=useState('');
  const renameInput=useRef(null),renameTrigger=useRef(null),renameSeq=useRef(0),titleOverrides=useRef(new Map());
  const turnSeq=useRef(0),sourceSeq=useRef(0),listSeq=useRef(0),input=useRef(null),chatScroll=useRef(null),sourceReturn=useRef(null),followBottom=useRef(true),currentId=useRef('');
@@ -320,7 +322,7 @@ export function QuestionPanel({D,open,close,onOpenProject}){
  function startNew(){turnSeq.current++;cancelRename(false);setThread(null);currentId.current='';setDraft('');setError('');setLoading(false);setMenu('');clearSide();followBottom.current=true;input.current?.focus()}
  useLayoutEffect(()=>{
   turnSeq.current++;sourceSeq.current++;
-  if(open){titleOverrides.current.clear();startNew();refreshList()}else{listSeq.current++;renameSeq.current++;setRenaming(null);setRenameError('');setMenu('');setDeleting(null);setHistoryOpen(false)}
+  if(open){titleOverrides.current.clear();startNew();refreshList()}else{setUploads([]);setDragging(false);listSeq.current++;renameSeq.current++;setRenaming(null);setRenameError('');setMenu('');setDeleting(null);setHistoryOpen(false)}
  },[open]);
  useEffect(()=>()=>{turnSeq.current++;sourceSeq.current++;listSeq.current++},[]);
  useLayoutEffect(()=>{if(open)fitInput(input.current)},[open,draft,historyOpen,side]);
@@ -352,9 +354,9 @@ export function QuestionPanel({D,open,close,onOpenProject}){
   try{const r=await api('/conversations/'+id);if(n===turnSeq.current){setThread(withTitle(r));currentId.current=id}}
   catch(e){if(n===turnSeq.current)setError(e.message)}finally{if(n===turnSeq.current)setLoading(false)}
  }
- async function send(e,selection=null){
+ async function send(e,selection=null,text=null){
   e?.preventDefault();
-  const question=draft.trim();
+  const question=(typeof text==='string'?text:draft).trim();
   if((!selection&&!canSubmitQuestion(question))||sending||pending||otherPending)return;
   const n=++turnSeq.current,cid=thread?.id||null;setSending(true);setError('');setMenu('');clearSide();followBottom.current=true;
   const request=selection?{choice_message_id:selection.messageId,[selection.kind+'_id']:selection.id}:{question};
@@ -373,6 +375,24 @@ export function QuestionPanel({D,open,close,onOpenProject}){
   try{await api('/conversations/'+deleting.id,'DELETE');if(thread?.id===deleting.id)startNew();setDeleting(null);setMenu('');await refreshList()}
   catch(e){setError(e.message);setDeleting(null)}finally{setDeleteBusy(false)}
  }
+ // 채팅창에 회의록 파일을 넣으면 읽어서 확인 카드를 띄우고, 확인하면 등록·분석을 시작한다(v9 2026-12-02에서 옮김).
+ async function addMinutes(list){
+  const files=minutesFiles(list);
+  if(!files.length){setError('회의록 파일(.xls, .xlsx, .docx, .pdf, .txt)만 올릴 수 있습니다.');return}
+  const key=Date.now()+':'+Math.random();setError('');followBottom.current=true;
+  setUploads(u=>[...u,{key,stage:'reading',count:files.length}]);
+  try{const r=await readMinutes(files,side?.kind==='project'?side.id:'',D);setUploads(u=>u.map(b=>b.key===key?{...b,...r,registered:[],stage:r.items.length?'review':'done'}:b))}
+  catch(e){setUploads(u=>u.map(b=>b.key===key?{...b,items:[],stage:'review',error:e.message}:b))}
+ }
+ async function registerBatch(batch){
+  setUploads(u=>u.map(b=>b.key===batch.key?{...b,stage:'saving',error:''}:b));
+  try{const r=await registerMinutes(D,batch);setUploads(u=>u.map(b=>b.key===batch.key?{...b,stage:'done',registered:r.registered,errors:r.errors}:b));onRefresh?.()}
+  catch(e){setUploads(u=>u.map(b=>b.key===batch.key?{...b,stage:'review',error:e.message}:b))}
+ }
+ useEffect(()=>{const box=chatScroll.current;if(box&&followBottom.current)requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})},[uploads]);
+ useEffect(()=>{if(!open||!incomingFiles?.files?.length)return;const files=incomingFiles.files;onFilesTaken?.();addMinutes(files)},[open,incomingFiles]);
+ const watching=uploads.some(b=>b.stage==='done'&&(b.registered||[]).some(r=>{const m=(D.meetings||[]).find(x=>x.id===r.id);return !m||analysing(m)}));
+ useEffect(()=>{if(!open||!watching||!onRefresh)return;const timer=setInterval(()=>{onRefresh()},4000);return()=>clearInterval(timer)},[open,watching]);
  if(!open)return null;
  const sourceMessage=source?thread?.messages.find(m=>m.id===source.mid):null;
  const project=side?.kind==='project'?D.projects.find(p=>p.id===side.id):null;
@@ -393,7 +413,11 @@ export function QuestionPanel({D,open,close,onOpenProject}){
      {menu===item.id&&<div className="chat-row-menu"><button disabled={item.pending||sending||renameBusy} title={item.pending?'답변 생성이 끝난 뒤 수정할 수 있습니다.':''} onClick={e=>beginRename(item,e.currentTarget.closest('.chat-history-row').querySelector('.chat-more'))}><Pencil size={14}/>이름 수정</button><button className="chat-delete-action" disabled={item.pending||sending||renameBusy} title={item.pending?'답변 생성이 끝난 뒤 삭제할 수 있습니다.':''} onClick={()=>{setDeleting(item);setMenu('')}}><Trash2 size={14}/>삭제</button></div>}
     </div></React.Fragment>):<div className="chat-history-empty"><Sparkles size={22}/><p>아직 저장된 대화가 없습니다.</p><small>질문을 보내면 여기에 모입니다.</small></div>}</div>
    </aside>
-   <section className="chat-center" aria-label="대화">
+   <section className={'chat-center'+(dragging?' dragging':'')} aria-label="대화"
+    onDragOver={e=>{if(Array.from(e.dataTransfer?.types||[]).includes('Files')){e.preventDefault();setDragging(true)}}}
+    onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDragging(false)}}
+    onDrop={e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();setDragging(false);addMinutes(e.dataTransfer.files)}}>
+    {dragging&&<div className="chat-drop-hint" aria-hidden="true"><Upload size={26}/><p>여기에 놓으면 회의록 등록을 준비해요</p></div>}
     <div className="chat-messages" ref={chatScroll} onScroll={e=>{const b=e.currentTarget;followBottom.current=b.scrollHeight-b.scrollTop-b.clientHeight<90}}>
      {loading?<p className="chat-loading" role="status"><Loader2 className="spin" size={18}/>대화를 불러오는 중…</p>:thread?.messages.length?thread.messages.map(message=>{
       const result=message.result,groups=Object.values((result?.points||[]).reduce((out,p)=>{const id=p.project_id||'all';(out[id]??={id,name:p.project_name||D.projects.find(x=>x.id===id)?.name||'',points:[]}).points.push(p);return out},{}));
@@ -409,6 +433,8 @@ export function QuestionPanel({D,open,close,onOpenProject}){
         {!lead&&message.context_label&&result?.mode!=='social'&&!result?.points?.some(p=>p.project_name===message.context_label)&&!(result?.kind==='projects'&&/^\d+개 프로젝트$/.test(message.context_label))&&<p className="chat-scope-line" title={message.context_label}>{message.context_label}</p>}
         {result?.comparison_public&&<p className="chat-scope-line"><b>등록 회의록</b></p>}
         {!lead&&result?.message&&<p className="chat-answer-text">{result.answerable?cleanAnswer(result.message):result.message}</p>}
+        {result?.mode==='cause_trace'&&result.options?.length>0&&message.id===thread?.messages.at(-1)?.id&&<div className="chat-quick-replies" role="group" aria-label="빠른 답">
+         {result.options.map(o=><button key={o} type="button" disabled={choicesDisabled} onClick={()=>send(null,null,o)}>{o}</button>)}</div>}
         {result?.mode==='record_value_presentation'&&!groups.length&&result.sources?.length>0&&
          <div className="chat-proof-links">{result.sources.map(item=><EvidenceLink key={item.id} source={item}
           onOpen={onOpen} label="원문 근거" pressed={source?.mid===message.id&&source?.sid===item.id}/>)}</div>}
@@ -416,7 +442,7 @@ export function QuestionPanel({D,open,close,onOpenProject}){
         {result?.mode==='meeting_search'&&<MeetingSearchResults result={result} onOpen={onOpen}/>}
         {result?.mode==='meeting_lookup'&&result.meetings&&<MeetingLookupResults result={result} onOpen={onOpen}/>}
         {result?.mode==='change_history'&&<ChangeHistoryResults result={result} onOpen={onOpen}/>}
-        {result?.mode==='similar_cases'&&<SimilarCaseResults result={result} onOpen={onOpen}/>}
+        {(result?.mode==='similar_cases'||result?.mode==='cause_trace')&&<SimilarCaseResults result={result} onOpen={onOpen}/>}
         {(lead||result?.mode==='similar_cases'||result?.mode==='change_history'||result?.mode==='meeting_lookup'&&result.meetings?[]:groups).map(group=><section className="chat-answer-group" key={group.id}>
          {group.name&&<h3><FolderOpen size={15} aria-hidden="true"/>{group.name}</h3>}
          {group.points.map((point,index)=><div className="chat-point" key={index}>
@@ -443,9 +469,10 @@ export function QuestionPanel({D,open,close,onOpenProject}){
         {result?.omitted_projects?.length>0&&<p className="chat-answer-note">답변에 포함되지 않은 프로젝트: {result.omitted_projects.map(p=>p.name).join(', ')}</p>}
        </>}
       </div></article>;
-     }):<div className="chat-welcome"><Sparkles size={28}/><h3>무엇이 궁금하세요?</h3><p>프로젝트 일정, 회의록, 유사 사례를 물어보세요.</p><div className="chat-examples">{['도담셀 롤프레스 2호기에서 압연 속도를 올렸더니 롤 온도가 기준을 넘어. 어떻게 하면 좋지?','새 코터 프로젝트에서 고객이 코팅 폭을 넓혀 달라는데 가장자리 편차가 걱정돼. 예전에 어떻게 했어?','아직 결론이 안 난 요청만 보여줘'].map(q=><button key={q} disabled={sending} onClick={()=>{setDraft(q);input.current?.focus()}}>{q}</button>)}</div></div>}
+     }):uploads.length?null:<div className="chat-welcome"><Sparkles size={28}/><h3>무엇이 궁금하세요?</h3><p>프로젝트 일정, 회의록, 유사 사례를 물어보세요. 회의록 파일을 끌어다 놓으면 등록할 수 있어요.</p><div className="chat-examples">{['도담셀 롤프레스 2호기에서 압연 속도를 올렸더니 롤 온도가 기준을 넘어. 어떻게 하면 좋지?','새 코터 프로젝트에서 고객이 코팅 폭을 넓혀 달라는데 가장자리 편차가 걱정돼. 예전에 어떻게 했어?','아직 결론이 안 난 요청만 보여줘'].map(q=><button key={q} disabled={sending} onClick={()=>{setDraft(q);input.current?.focus()}}>{q}</button>)}</div></div>}
+     {uploads.map(b=><MinutesUploadCard key={b.key} batch={b} D={D} busy={b.stage==='saving'} onChange={next=>setUploads(u=>u.map(x=>x.key===b.key?next:x))} onRegister={()=>registerBatch(b)} onDismiss={()=>setUploads(u=>u.filter(x=>x.key!==b.key))} onOpenProject={onOpenProject} onOpenMeeting={onOpenMeeting} pendingOf={pendingOf}/>)}
     </div>
-    <div className="chat-compose-area">{error&&<p className="chat-form-error" role="alert">{error}</p>}{otherPending&&<p className="chat-compose-note">다른 대화의 답변이 끝나면 질문을 보낼 수 있습니다.</p>}<form className="chat-composer" onSubmit={send}><textarea ref={input} autoFocus rows={1} maxLength={500} disabled={sending||pending} aria-label="질문 입력" placeholder={thread?'이어서 물어보세요':'궁금한 내용을 입력하세요'} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send(e)}}}/><button type="submit" className="chat-send" aria-label="질문 보내기" disabled={sending||pending||otherPending||!canSubmitQuestion(draft.trim())}>{sending||pending?<Loader2 className="spin" size={19}/>:<ArrowUp size={20}/>}</button></form><p className="chat-compose-note">Enter로 전송 · Shift+Enter로 줄바꿈</p></div>
+    <div className="chat-compose-area">{error&&<p className="chat-form-error" role="alert">{error}</p>}{otherPending&&<p className="chat-compose-note">다른 대화의 답변이 끝나면 질문을 보낼 수 있습니다.</p>}<form className="chat-composer" onSubmit={send}><button type="button" className="chat-attach" aria-label="회의록 파일 첨부" title="회의록 파일 첨부 (.xls, .xlsx, .docx, .pdf, .txt)" disabled={sending} onClick={()=>fileInput.current?.click()}><Paperclip size={18}/></button><input ref={fileInput} type="file" multiple hidden accept={MINUTES_ACCEPT} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)addMinutes(files)}}/><textarea ref={input} autoFocus rows={1} maxLength={500} disabled={sending||pending} aria-label="질문 입력" placeholder={thread?'이어서 물어보세요':'궁금한 내용을 입력하세요'} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send(e)}}}/><button type="submit" className="chat-send" aria-label="질문 보내기" disabled={sending||pending||otherPending||!canSubmitQuestion(draft.trim())}>{sending||pending?<Loader2 className="spin" size={19}/>:<ArrowUp size={20}/>}</button></form><p className="chat-compose-note">Enter로 전송 · Shift+Enter로 줄바꿈 · 📎 또는 끌어다 놓기로 회의록 등록</p></div>
    </section>
    {side&&<aside className="chat-context" aria-label="프로젝트 정보"><div className="chat-context-heading"><h3>프로젝트 정보</h3><button className="icon-button" aria-label="프로젝트 정보 닫기" onClick={clearSide}><X size={18}/></button></div>
     {project?<div className="chat-context-scroll"><small className="muted">{project.id}</small><h2 className="chat-project-title">{project.name}</h2><dl className="chat-project-info"><dt>프로젝트 PM</dt><dd>{D.people.find(p=>p.id===project.pm)?.name||'미정'}</dd><dt>최근 회의</dt><dd>{latestMeeting?<>{day(latestMeeting.date)}<p>{latestMeeting.title}</p></>:'등록된 회의록이 없습니다.'}</dd></dl><Button primary icon={ArrowUpRight} onClick={()=>onOpenProject(project.id)}>변경이력 보기</Button></div>:<p>현재 접근할 수 없는 프로젝트입니다.</p>}

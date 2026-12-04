@@ -283,7 +283,8 @@ def build_router(w, question_router):
     @r.post('/questions', status_code=202)
     def send(body: ChatQuestion, actor=Depends(w.user)):
         question = (body.question or '').strip()
-        if not body.choice_message_id and len(question)<2 and not re.fullmatch(r'[0-9]',question):
+        # 한 글자 답 '예·네·응'은 원인 추적의 확인 질문에 대한 답이다.
+        if not body.choice_message_id and len(question)<2 and not re.fullmatch(r'[0-9예네응]',question):
             raise HTTPException(422,'질문은 두 글자 이상, 숫자는 한 자리부터 입력할 수 있어요.')
         with CHAT_LOCK:
             if body.conversation_id:
@@ -349,6 +350,21 @@ def build_router(w, question_router):
                         w,c,actor,question,previous,body.project_id,body.meeting_id)
                 case_question=None
                 case_project=body.project_id
+                if not (project_answer or capability or scope_answer or selection or body.meeting_id):
+                    # 변경 검토('롤 직경 600 mm로 바꾸면 어때?', '압연 속도 올려도 될까?'): 프로젝트 하나가 정해져 있으면
+                    # 그 항목의 기록·변경 이력·다른 프로젝트 기록·과거 조치를 모아 답한다(change_review.py, v8.2에서 옮김).
+                    from work.v3 import change_review
+                    if change_review.wants(question):
+                        review_named=policy.name_matches(ps,question)
+                        review_project=w.project(c,body.project_id,actor) if body.project_id else review_named[0] if len(review_named)==1 else None
+                        if review_project:
+                            try:project_answer=change_review.answer(w,c,actor,question,review_project,ps)
+                            except Exception:
+                                import traceback;traceback.print_exc()
+                if not (project_answer or capability or scope_answer or selection):
+                    # 원인 추적 대화: 증상에 대해 확인 질문을 되물어 원인을 좁힌다(재료 마스터 기준, 모델 없음).
+                    from work.v3 import cause_trace
+                    project_answer=cause_trace.respond(w,c,actor,question,immediate)
                 if not (project_answer or capability or scope_answer or selection):
                     project_answer=similar_cases.followup(w,c,actor,question,previous,body.meeting_id)
                 if not (project_answer or capability or scope_answer or body.meeting_id or selection):

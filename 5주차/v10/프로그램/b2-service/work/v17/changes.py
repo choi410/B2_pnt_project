@@ -9,7 +9,9 @@ from work.v17.change_categories import BASE_CATEGORIES, clean_name, category_nam
 CATEGORIES=BASE_CATEGORIES
 STATES=('요청','확정','철회','보류')
 EXTRACTION_VERSION=3
-MAX_ITEMS=20
+# 킥오프·사양 협의처럼 사양 항목이 많은 회의는 20개를 넘는다(5차 46줄에서 실패). 한도를 넘으면 회의 전체가 실패하므로 넉넉히 둔다.
+MAX_ITEMS=40
+CHANGE_MAX_TOKENS=5000
 class Strict(BaseModel):model_config=ConfigDict(extra='forbid')
 class Suggest(Strict):meeting_id:str;version:int
 class Change(Strict):
@@ -751,12 +753,12 @@ evidence는 해당 값·조건·상태를 뒷받침하는 현재 원문 행 ID�
  messages=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({'available_categories':available_categories,'existing_topics':topics,'source_lines':m['lines'],'output_schema':schema},ensure_ascii=False)}]
  if use_llama:
   started=time.perf_counter()
-  raw,_stats=llm.chat(messages,3000,schema=schema)
+  raw,_stats=llm.chat(messages,CHANGE_MAX_TOKENS,schema=schema)
  else:
   ids=encode_prompt(runtime._tokenizer,messages).to('cuda')
-  if ids.shape[1]>4096:raise ValueError('회의록이 분석 범위를 넘습니다. 안건을 나누거나 직접 기록해 주세요.')
+  if ids.shape[1]>__import__('runtime').input_limit(runtime._model):raise ValueError('회의록이 분석 범위를 넘습니다. 안건을 나누거나 직접 기록해 주세요.')
   started=time.perf_counter()
-  with torch.inference_mode():output=runtime._model.generate(input_ids=ids,attention_mask=torch.ones_like(ids),do_sample=False,max_new_tokens=3000,pad_token_id=runtime._tokenizer.eos_token_id)
+  with torch.inference_mode():output=runtime._model.generate(input_ids=ids,attention_mask=torch.ones_like(ids),do_sample=False,max_new_tokens=CHANGE_MAX_TOKENS,pad_token_id=runtime._tokenizer.eos_token_id)
   torch.cuda.empty_cache()
   raw=runtime._tokenizer.decode(output[0,ids.shape[1]:],skip_special_tokens=True)
  match=re.search(r'\{',raw)
