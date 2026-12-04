@@ -133,6 +133,12 @@ def parse_file(name, data):
     if len(parsed['source'])>60000:raise ValueError('문서가 너무 깁니다. 안건 또는 시트별로 나누어 주세요.')
     return parsed,suffix
 
+_HEADER=re.compile(r'^\s*(?:프로젝트|회의명|회의일|회의장소|참석|작성|\*\s*개조 내용|\*\s*적용 장비)\b')
+def same_body(source):
+    """재등록 비교용 본문: 머리 칸(작성자·장소 등)을 빼고 공백을 무시한 안건 본문. 안건이 없으면 ''."""
+    rows=[re.sub(r'\s+','',x) for x in str(source).splitlines() if x.strip() and not _HEADER.match(x)]
+    return hashlib.sha256('\n'.join(rows).encode()).hexdigest() if len(rows)>=2 else ''
+
 def chunks(rows,limit=3300):
     out=[];current=[];size=0
     for row in rows:
@@ -988,6 +994,10 @@ def build_router(w):
                     match=match_project(d['filename'],d.get('declared_project',''),d['source'],ps)
                     if (match['needs_check'] or match['project_id']!=p['id']) and not item.confirmed:raise HTTPException(422,'프로젝트 선택을 확인해 주세요.')
                     duplicate=next((m for m in w.all_records(c,'meeting') if m.get('fingerprint')==d['fingerprint'] and m['project_id']==p['id'] and not m.get('deleted_at')),None)
+                    # v10.2: 파일만 다시 저장해 바이트가 달라도 본문이 같으면 같은 회의록이다(작성자·장소 같은 머리 칸은 비교하지 않음).
+                    if not duplicate:
+                        body=same_body(d['source'])
+                        duplicate=next((m for m in w.all_records(c,'meeting') if m['project_id']==p['id'] and not m.get('deleted_at') and body and same_body(m.get('source') or '')==body),None)
                     if duplicate:d['meeting_id']=duplicate['id'];w.save(c,'import',d);result.append({'id':duplicate['id'],'duplicate':True});continue
                     from server import lines
                     mid=w.uid();job=w.uid();registered_at=w.now()
