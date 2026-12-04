@@ -48,6 +48,71 @@ import { ManagementBell, ManagementHistory, ManagementRequest, ManagementAction,
 const accountRoleLabel = (person) => person.level === "leader" ? "팀장" : "팀원";
 var isoDay = (a) => a.toISOString().slice(0, 10);
 var eventsOn = (a, e) => a.filter((t) => t.start <= e && t.end >= e);
+
+// Home "recent changes": confirmed changes whose meeting date is within the last two weeks, at most
+// RECENT_SHOWN at first. Changes confirmed since this user's previous visit carry a NEW badge and come
+// first. With nothing in two weeks the latest few are shown, so the list is never empty while
+// confirmed changes exist. Items arrive newest meeting date first (Tr).
+const RECENT_DAYS = 14, RECENT_SHOWN = 5, recentSeenKey = "pnt-home-recent-seen:";
+function RecentChanges({ items, pid, userId, today, projectName, onOpen }) {
+  const [more, setMore] = React.useState(false);
+  const [seen, setSeen] = React.useState(null);
+  React.useEffect(() => {
+    if (!userId) return;
+    const key = recentSeenKey + userId;
+    let previous = "";
+    try { previous = localStorage.getItem(key) || ""; localStorage.setItem(key, new Date().toISOString()); } catch { /* storage off */ }
+    setSeen(previous);
+  }, [userId]);
+  React.useEffect(() => setMore(false), [pid]);
+  const day = today || isoDay(new Date());
+  const since = isoDay(new Date(new Date(day + "T00:00:00").getTime() - RECENT_DAYS * 864e5));
+  const confirmedAt = (c) => c.confirmed_at || c.updated_at || c.created_at || "";
+  const isNew = (c) => !!seen && Date.parse(confirmedAt(c)) > Date.parse(seen);   // server times carry +09:00
+  const recent = items.filter((c) => (c.effective_date || "") >= since);
+  const list = (recent.length ? recent : items.slice(0, RECENT_SHOWN))
+    .map((c, order) => ({ c, order, fresh: isNew(c) }))
+    .sort((a, b) => (b.fresh - a.fresh) || (a.order - b.order));
+  if (!list.length && !pid) return null;
+  const shown = more ? list : list.slice(0, RECENT_SHOWN);
+  const hidden = list.length - shown.length;
+  return (
+    <section className="ask-recent">
+      <div className="ask-recent-head">
+        <h2>
+          {pid ? projectName(pid) + "에서 최근에 정리된 변경" : "최근에 정리된 변경"}
+          <small>{recent.length ? " · 최근 2주" : list.length ? " · 최근 2주에 없어 가장 최근 순" : ""}</small>
+        </h2>
+        <button onClick={() => onOpen(null)}>{"변경이력 보기"}</button>
+      </div>
+      {!list.length && <p className="ask-recent-empty">{"아직 정리된 변경이 없음"}</p>}
+      <ul>
+        {shown.map(({ c, fresh }) => {
+          const st = c.business_state === "확정" ? "합의" : c.business_state;
+          return (
+            <li key={c.id}>
+              <button onClick={() => onOpen(c.project_id)}>
+                <span className={"ask-state s-" + (st === "합의" ? "ok" : st === "보류" ? "hold" : st === "철회" ? "drop" : "req")}><i aria-hidden="true" />{st}</span>
+                <b>{fresh && <em className="ask-new">NEW</em>}{c.title}</b>
+                <span className="ask-value">
+                  {c.before ? <React.Fragment><s>{c.before}</s><ArrowRight size={13} aria-hidden="true" /></React.Fragment> : null}
+                  <strong>{c.after}</strong>
+                </span>
+                {!pid && <span className="ask-meta">{projectName(c.project_id)}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {(hidden > 0 || more) && list.length > RECENT_SHOWN && (
+        <button className="ask-recent-more" onClick={() => setMore(!more)}>
+          {more ? "접기" : `외 ${hidden}건 더보기`}
+        </button>
+      )}
+    </section>
+  );
+}
+
 function calendarWeeks(a, e) {
   let [t, l] = a.split("-").map(Number),
     u = new Date(Date.UTC(t, l - 1, 1)),
@@ -2031,42 +2096,16 @@ function App() {
                 ))}
               </ul>
             </section>
-            {(() => {
-              const recent = Tr(pid)
+            <RecentChanges
+              items={Tr(pid)
                 .map((g) => ({ ...g.events.at(-1), title: g.title, steps: g.events.length }))
-                .filter((c) => c.business_state)
-                .slice(0, 4);
-              if (!recent.length && !pid) return null;
-              return (
-                <section className="ask-recent">
-                  <div className="ask-recent-head">
-                    <h2>{pid ? et(pid) + "에서 최근에 정리된 변경" : "최근에 정리된 변경"}</h2>
-                    <button onClick={() => { workflow.hist.tab = "hist"; setTopic(""); Be("changes"); }}>
-                      {"변경이력 보기"}
-                    </button>
-                  </div>
-                  {!recent.length && <p className="ask-recent-empty">{"아직 정리된 변경이 없음"}</p>}
-                  <ul>
-                    {recent.map((c) => {
-                      const st = c.business_state === "확정" ? "합의" : c.business_state;
-                      return (
-                        <li key={c.id}>
-                          <button onClick={() => { workflow.hist.tab = "hist"; changeProject(c.project_id); setTopic(""); Be("changes"); }}>
-                            <span className={"ask-state s-" + (st === "합의" ? "ok" : st === "보류" ? "hold" : st === "철회" ? "drop" : "req")}><i aria-hidden="true" />{st}</span>
-                            <b>{c.title}</b>
-                            <span className="ask-value">
-                              {c.before ? <React.Fragment><s>{c.before}</s><ArrowRight size={13} aria-hidden="true" /></React.Fragment> : null}
-                              <strong>{c.after}</strong>
-                            </span>
-                            {!pid && <span className="ask-meta">{et(c.project_id)}</span>}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              );
-            })()}
+                .filter((c) => c.business_state)}
+              pid={pid}
+              userId={D?.user?.id}
+              today={D?.today}
+              projectName={et}
+              onOpen={(projectId) => { workflow.hist.tab = "hist"; if (projectId) changeProject(projectId); setTopic(""); Be("changes"); }}
+            />
           </React.Fragment>
         )}
         {page === "projects" && (

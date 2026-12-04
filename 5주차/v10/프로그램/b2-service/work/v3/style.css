@@ -1746,3 +1746,15 @@ html body .topbar .rail-foot .management-popover{width:380px;padding:0;gap:0;ove
 .overlay:has(>.chat-dialog){z-index:110}
 html body .chat-source-overlay{z-index:115}
 .overlay.news-spotlight-overlay{z-index:180}
+/* Home recent changes: NEW badge for changes confirmed since the last visit, and the "외 N건 더보기" toggle. */
+.ask-recent h2 small{margin-left:4px;font-size:inherit;font-weight:400;color:var(--muted)}
+.ask-new{display:inline-block;margin-right:7px;padding:0 6px;border-radius:5px;background:var(--blue);color:var(--blueink);font-size:.68rem;font-style:normal;font-weight:700;letter-spacing:.4px;vertical-align:1px}
+.ask-recent-more{display:block;margin:8px auto 0;padding:6px 12px;border-radius:7px;font-size:.82rem;color:var(--muted)}
+.ask-recent-more:hover{color:var(--blue);background:var(--soft)}
+/* One content width for every tab (홈, 회의록, 변경이력, 프로젝트, 캘린더 …): the same max width and side
+   padding beside the sidebar, so switching tabs does not move the page edges. Wide tables scroll inside. */
+@media(min-width:801px){
+main,main:has(.hx),main:has(.pf-tabs){max-width:1320px;margin-left:auto;margin-right:auto;padding-left:40px;padding-right:40px}
+.ask,.ask-recent{max-width:none}
+html{scrollbar-gutter:stable}
+}
