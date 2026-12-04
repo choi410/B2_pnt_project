@@ -136,7 +136,10 @@ def make_proposals(w,m,items,topics=()):
   if topic and topic['category']!=item['category']:topic=None
   proposal={'id':w.uid(),'project_id':m['project_id'],'meeting_id':m['id'],'source_revision':m['revision'],'topic_id':topic['id'] if topic else None,'title':str(item['title'])[:160],'category':item['category'],'before':str(item.get('before') or '')[:1500],'after':str(item['after'])[:1500],'business_state':item.get('business_state') if item.get('business_state') in STATES else '요청','effective_date':m.get('date') or w.now()[:10],'evidence':evidence,'quotes':[refs[x] for x in evidence],'review_state':'검토 전','origin':'AI 제안','created_at':w.now(),'version':1,'requested_by':' '.join(str(item.get('requested_by') or '').split())[:80]}
   identity=[proposal[k] for k in ('source_revision','category','title','before','after','business_state','evidence')]
-  proposal['proposal_key']=hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest();out.append(proposal)
+  proposal['proposal_key']=hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()
+  # v10.2: 상태 2단계 판단·신뢰도 기록은 검수 등급과 측정에 쓰도록 그대로 넘긴다.
+  proposal.update({k:item[k] for k in ('state_judge','confidence') if item.get(k)})
+  out.append(proposal)
  return out
 
 def prepare_scan(w,m):

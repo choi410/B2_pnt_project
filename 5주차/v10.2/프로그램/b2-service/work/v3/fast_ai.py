@@ -236,6 +236,12 @@ def _extract_validated(w,source_lines,topics,on_phase=None,use_cache=True):
     # 규칙 점검: 양식 칸(담당·비고)을 변경으로 착각한 기록과 원문에 없는 값을 버린다(v9 2026-12-02에서 옮김).
     from work.v3.form_rules import clean
     items,dropped=clean(items,source_lines);metrics['rule_dropped']=dropped
+    # v10.2 상태 2단계 판단: '요청'으로 남은 항목만 다시 묻고, 수락 줄을 인용하고 규칙 점검을 통과해야 합의로 올린다.
+    from work.v3 import state_judge
+    try:
+        _,judged=state_judge.judge(items,source_lines);metrics.update(judged)
+    except Exception as exc:
+        metrics['state_judge_error']=str(exc)[:120]
     metrics['form_second_pass']=sum(1 for x in items if x.get('second_pass'))
     # '설치 완료', '동작 확인' track no number, but the form marks them as an inspection or action result.
     results=[x for x in items if x.get('form_state') in RESULT]
@@ -264,7 +270,8 @@ def extract(w,source_lines,topics,on_phase=None):
     from work.v3 import analysis_cache
     from work.v17 import llm
     enabled=analysis_cache.root() is not None and not llm.available()
-    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION}
+    from work.v3 import state_judge
+    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.VERSION if state_judge.enabled() else '')}
     started=time.perf_counter()
     cached=analysis_cache.read('meeting-extraction',inputs) if enabled else None
     if cached:
