@@ -64,6 +64,10 @@ def signals_of(c, lines, tier):
         'evidence_has_remark': '비고' in quoted,
     }
     sig['any_value_or_evidence'] = sig['after_number_not_in_evidence'] or sig['before_number_not_in_evidence'] or sig['no_evidence'] or sig['several_values']
+    sig['value_fixed'] = bool(c.get('value_fix'))
+    # v10.2 후보 '꼭 확인' 신호: 다시 물었을 때 상태가 다름, 판단기가 합의라 했지만 규칙이 막음, 값·근거 이상, 값 보정함
+    sig['needs_check_v102'] = (sig['reask_disagrees'] or sig['judge_said_agree_but_blocked'] or sig['any_value_or_evidence']
+                               or sig['value_fixed'])
     return sig
 
 
@@ -74,6 +78,8 @@ def main():
     ap.add_argument('--hard-raw')
     ap.add_argument('--easy')
     ap.add_argument('--easy-raw')
+    ap.add_argument('--robust')
+    ap.add_argument('--robust-raw')
     ap.add_argument('--out', required=True)
     ap.add_argument('--label', default='')
     a = ap.parse_args()
@@ -81,13 +87,15 @@ def main():
     from work.v3.review_tier import assess
 
     report = {'label': a.label, 'sets': {}}
-    for name, truth, raw, kind in (('easy', a.easy, a.easy_raw, 'easy'), ('hard', a.hard, a.hard_raw, 'hard')):
+    for name, truth, raw, kind in (('easy', a.easy, a.easy_raw, 'easy'), ('hard', a.hard, a.hard_raw, 'hard'),
+                                   ('robust', a.robust, a.robust_raw, 'hard')):
         if not (truth and raw):
             continue
         docs, rows = S.load_truth(truth, kind), S.read_rows(raw)
         errors, tiers = [], collections.Counter()
         by_reason = collections.defaultdict(collections.Counter)
         sig_tab = collections.defaultdict(collections.Counter)
+        checks_tab = collections.Counter()
         for d in docs:
             r = rows.get(d['id'])
             if not r or r.get('state') != 'ready':
@@ -118,9 +126,13 @@ def main():
                             'state': S.st(c.get('business_state')) in [S.st(x) for x in (t.get('state_accept') or [t['state']])]},
                         'evidence': [(x, refs.get(x)) for x in c.get('evidence') or []],
                         'tier': tier['tier'], 'judge': (c.get('state_judge') or {}).get('reason')})
+            flagged = {x for ch_ in (r.get('checks') or []) for x in (ch_.get('lines') or [])}
+            codes = [ch_.get('code') for ch_ in (r.get('checks') or [])]
             for t in missed:
                 errors.append({'doc': d['id'], 'kind': 'missed', 'tags': d.get('tags') or [],
-                               'truth': {k: t.get(k) for k in ('item', 'before', 'after', 'state')}})
+                               'truth': {k: t.get(k) for k in ('item', 'before', 'after', 'state')},
+                               'meeting_checks': codes, 'flagged_lines': sorted(flagged)})
+            checks_tab[('missed' if missed else 'clean', 'checked' if codes else 'quiet')] += 1
         sig_report = {}
         for k, tab in sig_tab.items():
             tp, fp = tab[('hit', 'need')], tab[('hit', 'fine')]
@@ -132,11 +144,13 @@ def main():
             'tier_by_label': {f'{k[0]}/{k[1]}': v for k, v in sorted(tiers.items())},
             'reason_by_label': {k: dict(v) for k, v in sorted(by_reason.items())},
             'signals': sig_report,
+            'meeting_checks_by_missed': {f'{k[0]}/{k[1]}': v for k, v in checks_tab.items()},
             'errors': errors,
         }
         kinds = collections.Counter(e['kind'] for e in errors)
         print(f"[{name}] 오류 목록: 수정 {kinds['fix']} 제외 {kinds['exclude']} 놓침 {kinds['missed']}")
         print('  등급×해야 할 일:', report['sets'][name]['tier_by_label'])
+        print('  회의록 확인 필요 × 놓친 항목 있는 회의록:', report['sets'][name]['meeting_checks_by_missed'])
         for k, v in sig_report.items():
             print(f"  신호 {k}: 잡음 {v['hit_need']}/{v['hit_need'] + v['pass_need']} (재현 {v['catch_rate']}), 괜히 잡음 {v['hit_fine']}, 정밀 {v['precision']}")
     Path(a.out).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
