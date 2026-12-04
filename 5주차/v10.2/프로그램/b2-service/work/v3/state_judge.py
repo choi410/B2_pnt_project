@@ -20,7 +20,7 @@ import re
 import time
 from pathlib import Path
 
-VERSION = 'state-judge-1'
+VERSION = 'state-judge-2'
 EXAMPLES = Path(__file__).with_name('state_examples.json')
 
 
@@ -43,7 +43,7 @@ _GUARD = re.compile(
     r'검토|회신|확인\s*(?:후|한\s*(?:뒤|다음)|하고|해\s*보)|상의|의견을\s*모|가능\s*여부|가능할까요|있을까요|있는지|어떠신지|'
     r'할까요|드릴까요|\?|다만|단서|조건|전제|예산|견적|단가|비용\s*협의|'
     r'(?:으면|다면|라면|하면|되면|이면|나면|보면)(?=[\s,]|$)|(?:한|된|끝난|마친|통과한)\s*(?:뒤|후|다음)|'
-    r'보류|철회|취소|미루|멈춰|재검토|재논의|아니|어렵|않|못\s|없던|거둬|접수')
+    r'보류|철회|취소|미루|멈춰|재검토|재논의|아니|어렵|않|못\s|없던|거두|거둬|거둔|접수|요청은\s*(?:빼|내려|접)')
 _EXPLICIT = re.compile(r'합의|확정|결정|승인|동의')
 _SPEAKER = re.compile(r'^\s*\[([^\]]{1,12})\]')
 _NUM = re.compile(r'\d+(?:[.,]\d+)*')
@@ -120,6 +120,9 @@ def verify(answer, item, block):
     if accept == value and not _EXPLICIT.search(accept_text):
         return False, 'no_explicit_word'
     after = item.get('after') or ''
+    # 한 칸에 값이 둘 이상(예: '헤드 주변 Class 1,000, 그 외 Class 10,000')이면 어느 값에 동의했는지 갈라 볼 수 없다.
+    if sum(bool(_nums(part)) for part in re.split(r'[,/;·](?!\d)|\s그\s*외|\s및\s', after)) > 1:
+        return False, 'several_values'
     if not _same_value(answer.get('accepted_value') or after, after):
         return False, 'value_mismatch'
     stated = _nums(texts[value]) + _nums(texts[accept])
