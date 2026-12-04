@@ -2,6 +2,8 @@
 import json,os,time,urllib.request,urllib.error
 
 URL=os.environ.get('B2_LLAMA_URL','http://127.0.0.1:8080').rstrip('/')
+API_KEY=os.environ.get('B2_ENGINE_API_KEY','').strip()
+AUTH={'Authorization':'Bearer '+API_KEY} if API_KEY else {}
 MODEL_LABEL='Qwen3-4B-Instruct-2507 · GGUF 4bit · llama.cpp'
 _state={'checked':0.0,'ok':False}
 
@@ -10,7 +12,7 @@ def available():
  now=time.time()
  if now-_state['checked']<5:return _state['ok']
  try:
-  with urllib.request.urlopen(URL+'/health',timeout=1.5) as res:ok=res.status==200
+  with urllib.request.urlopen(urllib.request.Request(URL+'/health',headers=AUTH),timeout=1.5) as res:ok=res.status==200
  except Exception:ok=False
  _state.update(checked=now,ok=ok)
  return ok
@@ -24,7 +26,7 @@ def _relax(schema):
 def _run(messages,max_tokens,schema,on_text):
  body={'messages':messages,'max_tokens':max_tokens,'temperature':0,'stream':True,'stream_options':{'include_usage':True},'cache_prompt':True}
  if schema:body['response_format']={'type':'json_schema','json_schema':{'name':'result','schema':_relax(schema)}}
- req=urllib.request.Request(URL+'/v1/chat/completions',data=json.dumps(body,ensure_ascii=False).encode('utf-8'),headers={'Content-Type':'application/json'})
+ req=urllib.request.Request(URL+'/v1/chat/completions',data=json.dumps(body,ensure_ascii=False).encode('utf-8'),headers={'Content-Type':'application/json',**AUTH})
  started=time.perf_counter();first=None;parts=[];usage={};timings={};shown=0
  with urllib.request.urlopen(req,timeout=900) as res:
   for line in res:

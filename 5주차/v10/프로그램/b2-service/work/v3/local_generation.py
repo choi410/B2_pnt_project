@@ -11,7 +11,8 @@ def available():
     model=Path(os.environ.get('B2_MODEL_BASE',str(Path(__file__).resolve().parents[3]/'b2-model/models/base'))).resolve()
     if not (model/'config.json').is_file():return False
     import torch
-    return torch.cuda.is_available()
+    # A CPU-only host (cloud web server) generates on a remote llama.cpp engine instead.
+    return torch.cuda.is_available() or bool(os.environ.get('B2_ENGINE_URL'))
 
 def chat(messages,max_tokens,schema=None):
     import workspace_ai as shared

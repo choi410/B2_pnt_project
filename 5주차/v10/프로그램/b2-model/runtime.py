@@ -25,6 +25,34 @@ def save_json(path,value):
 # transformers generate() contract the service already uses: the same chat-template token
 # ids go in, greedy output token ids come back, so prompts and callers stay unchanged.
 ENGINE_URL=os.environ.get('B2_ENGINE_URL','').rstrip('/')
+# Optional shared key for an engine started with llama-server --api-key (e.g. a PC reached over a VPN).
+ENGINE_API_KEY=os.environ.get('B2_ENGINE_API_KEY','').strip()
+
+def engine_headers(json_body=False):
+    headers={'Content-Type':'application/json'} if json_body else {}
+    if ENGINE_API_KEY:headers['Authorization']='Bearer '+ENGINE_API_KEY
+    return headers
+
+def _engine_get(url,timeout):
+    import urllib.request
+    return urllib.request.urlopen(urllib.request.Request(url,headers=engine_headers()),timeout=timeout)
+
+# Remote engine on a host without a GPU (web service in the cloud, llama-server on another PC).
+# Callers move prompt ids to 'cuda' and synchronize around generate(); on a CPU-only host those
+# become no-ops so the prompts and callers stay unchanged. The engine does all generation.
+REMOTE_ENGINE=bool(ENGINE_URL) and not torch.cuda.is_available()
+if REMOTE_ENGINE:
+    torch.cuda.synchronize=lambda *args,**kwargs:None
+    _tensor_to=torch.Tensor.to
+    def _cpu_to(self,*args,**kwargs):
+        def host(value):
+            if isinstance(value,str) and value.startswith('cuda'):return 'cpu'
+            if isinstance(value,torch.device) and value.type=='cuda':return torch.device('cpu')
+            return value
+        args=tuple(host(a) for a in args)
+        if 'device' in kwargs:kwargs['device']=host(kwargs['device'])
+        return _tensor_to(self,*args,**kwargs)
+    torch.Tensor.to=_cpu_to
 
 try:
     # Callers build lm-format-enforcer filters from a JSON schema; remember that schema on
@@ -57,7 +85,7 @@ def engine_ready(url=None,timeout=1.5):
     url=(url or ENGINE_URL).rstrip('/')
     if not url:return False
     try:
-        with urllib.request.urlopen(url+'/health',timeout=timeout) as res:return res.status==200
+        with _engine_get(url+'/health',timeout) as res:return res.status==200
     except Exception:
         return False
 
@@ -81,6 +109,13 @@ class LlamaModel:
         import threading
         self.url=url
         self.tokenizer=tokenizer
+        # Callers read generation_config.eos_token_id to tell a finished answer from a cut one.
+        try:
+            from transformers import GenerationConfig
+            self.generation_config=GenerationConfig.from_pretrained(BASE,local_files_only=True)
+        except Exception:
+            from types import SimpleNamespace
+            self.generation_config=SimpleNamespace(eos_token_id=getattr(tokenizer,'eos_token_id',None))
         self._chat=None
         self._fallback=None
         self._fallback_lock=threading.Lock()  # the in-process model is not thread-safe
@@ -92,7 +127,7 @@ class LlamaModel:
             else:
                 import urllib.request
                 try:
-                    with urllib.request.urlopen(self.url+'/v1/models',timeout=5) as res:
+                    with _engine_get(self.url+'/v1/models',5) as res:
                         n_vocab=int(json.load(res)['data'][0]['meta']['n_vocab'])
                     self._chat=self.tokenizer is not None and abs(n_vocab-len(self.tokenizer))>2048
                 except Exception:
@@ -114,7 +149,7 @@ class LlamaModel:
             path,body=self._chat_request(input_ids,max_new_tokens,schema)
             if streamer is not None:streamer.put(input_ids.cpu())
             try:
-                req=urllib.request.Request(self.url+path,data=json.dumps(body,ensure_ascii=False).encode('utf-8'),headers={'Content-Type':'application/json'})
+                req=urllib.request.Request(self.url+path,data=json.dumps(body,ensure_ascii=False).encode('utf-8'),headers=engine_headers(True))
                 with urllib.request.urlopen(req,timeout=900) as res:result=json.loads(res.read().decode('utf-8'))
             except urllib.error.HTTPError as exc:
                 detail=exc.read().decode('utf-8','replace')[:300]
@@ -131,13 +166,18 @@ class LlamaModel:
               'cache_prompt':_CACHE_PROMPT,'return_tokens':True,'stream':False}
         if schema:body['json_schema']=_relax(schema)
         req=urllib.request.Request(self.url+'/completion',data=json.dumps(body,ensure_ascii=False).encode('utf-8'),
-                                   headers={'Content-Type':'application/json'})
+                                   headers=engine_headers(True))
         generated=[]
         if streamer is not None:streamer.put(input_ids.cpu())
         try:
             with urllib.request.urlopen(req,timeout=900) as res:
                 result=json.loads(res.read().decode('utf-8'))
             generated=[int(t) for t in result.get('tokens') or []]
+            # The engine leaves the end-of-text token out; put it back when the answer ended there, as
+            # transformers' generate() does, so callers can see the answer was not cut off.
+            eos=getattr(self.tokenizer,'eos_token_id',None)
+            if eos is not None and (result.get('stop_type')=='eos' or result.get('stopped_eos')) and (not generated or generated[-1]!=eos):
+                generated.append(int(eos))
             if generated and streamer is not None:streamer.put(torch.tensor(generated))
         except urllib.error.HTTPError as exc:
             detail=exc.read().decode('utf-8','replace')[:300]
@@ -145,6 +185,7 @@ class LlamaModel:
             raise ValueError('AI 엔진(llama.cpp)이 요청을 처리하지 못했습니다. '+detail)
         except (urllib.error.URLError,OSError):
             # Engine window closed or crashed: continue on the in-process model instead.
+            if REMOTE_ENGINE:raise ValueError('AI 엔진(PC)에 연결하지 못했습니다. AI PC가 켜져 있고 엔진이 실행 중인지 확인해 주세요.')
             with self._fallback_lock:
                 if self._fallback is None:self._fallback=_load_transformers()
                 return self._fallback.generate(input_ids=input_ids,max_new_tokens=max_new_tokens,streamer=streamer,
@@ -167,13 +208,19 @@ def model_label():
 def _engine_label(url):
     import urllib.request
     try:
-        with urllib.request.urlopen(url+'/v1/models',timeout=5) as res:
+        with _engine_get(url+'/v1/models',5) as res:
             name=Path(json.load(res)['data'][0]['id']).stem
         return re.sub(r'-(UD-)?(Q\d\w*|IQ\d\w*|BF16|F16|MXFP4\w*)$','',name)+' · llama.cpp'
     except Exception:
         return 'llama.cpp'
 
 def load_base():
+    if REMOTE_ENGINE:
+        if not engine_ready(timeout=5):
+            raise ValueError('AI 엔진(PC)에 연결하지 못했습니다. AI PC가 켜져 있고 엔진이 실행 중인지 확인해 주세요.')
+        tokenizer=_load_tokenizer()
+        ACTIVE_LABEL['value']=_engine_label(ENGINE_URL)
+        return tokenizer,LlamaModel(ENGINE_URL,tokenizer)
     if not torch.cuda.is_available():
         raise RuntimeError('CUDA GPU is required for this experiment.')
     tokenizer=_load_tokenizer()

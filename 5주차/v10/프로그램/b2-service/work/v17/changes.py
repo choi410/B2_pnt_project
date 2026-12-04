@@ -718,7 +718,8 @@ def extract_changes(w,m,topics,_check_coverage=True,_note=''):
  from work.v17 import llm
  use_llama=llm.available()
  if not use_llama:
-  if not (model_dir/'models'/'base'/'model.safetensors').is_file():
+  # A cloud host has no local weights; load_base() below then uses the remote engine (B2_ENGINE_URL).
+  if not (model_dir/'models'/'base'/'model.safetensors').is_file() and not __import__('os').environ.get('B2_ENGINE_URL'):
    raise ValueError('AI 서버가 꺼져 있습니다. 07_선택_llamacpp_서버.cmd 창을 먼저 실행한 뒤 다시 분석해 주세요.')
  if not use_llama:
   from runtime import load_base,encode_prompt

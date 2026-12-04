@@ -1,0 +1,20 @@
+# /etc/caddy/Caddyfile — setup-ec2.sh fills in the host name and password hash.
+# Caddy gets a Let's Encrypt certificate automatically (ports 80 and 443 must be open).
+__PNT_HOST__ {
+	encode gzip
+	# One shared team password in front of the app: the app's own login is a name picker.
+	basic_auth {
+		__PNT_USER__ __PNT_PASSWORD_HASH__
+	}
+	reverse_proxy 127.0.0.1:8780 {
+		# AI analysis can run for minutes.
+		transport http {
+			read_timeout 15m
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+}

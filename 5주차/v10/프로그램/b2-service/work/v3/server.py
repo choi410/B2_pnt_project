@@ -38,10 +38,34 @@ app.version='10.0.0'
 @app.get('/api/package-info')
 def package_info():
     return {'version':app.version,'service_root':str(Path(__file__).resolve().parents[2])}
+def warm_engine_client():
+    """With a llama.cpp engine, load the tokenizer and JSON-constraint tables once at startup so the
+    first question does not pay ~10s for it. Only tokenizer files are read; no weights are loaded."""
+    import logging,sys,time
+    log=logging.getLogger('uvicorn.error')
+    try:
+        import workspace_ai as shared
+        folder=Path(__file__).resolve().parents[3]/'b2-model'
+        if str(folder) not in sys.path:sys.path.insert(0,str(folder))
+        started=time.perf_counter()
+        import runtime
+        if not runtime.ENGINE_URL:return
+        if shared._model is None:shared._tokenizer,shared._model=runtime.load_base()
+        if not hasattr(shared,'_question_token_data'):
+            from lmformatenforcer.integrations.transformers import build_token_enforcer_tokenizer_data
+            shared._question_token_data=build_token_enforcer_tokenizer_data(shared._tokenizer)
+        runtime.encode_prompt(shared._tokenizer,[{'role':'user','content':'준비'}])
+        log.info('b2_warmup engine client ready in %.1fs',time.perf_counter()-started)
+    except Exception as exc:  # engine off at startup: the first question loads it as before
+        log.warning('b2_warmup skipped: %s',str(exc)[:200])
+
 original_lifespan=app.router.lifespan_context
 @asynccontextmanager
 async def lifespan(app):
     async with original_lifespan(app):
+        if os.environ.get('B2_ENGINE_URL') and os.environ.get('B2_WARMUP','1')=='1':
+            import threading
+            threading.Thread(target=warm_engine_client,name='b2-warmup',daemon=True).start()
         initialize_examples(legacy)
         with legacy.connect() as c:
             for m in legacy.all_records(c,'meeting'):
