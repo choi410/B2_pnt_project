@@ -454,6 +454,8 @@ def create_project(body:ProjectInput,actor=Depends(user)):
   pid='P-'+datetime.now(KST).strftime('%y')+'-'+uid()[:6].upper()
   leads=[person['id'] for person in all_records(c,'person') if person.get('level')=='leader' and person['department']==actor['department']]
   p={'id':pid,'name':name,'pm':pm_id,'department':actor['department'],'members':list(dict.fromkeys([actor['id'],pm_id]+body.members+leads)),'year':datetime.now(KST).year,'created_at':now()}
+  # v10.2: 가상 회의록만 다루는 서버(A100 등)는 B2_DATA_ORIGIN=virtual 로 띄운다. 표시 없는 프로젝트는 재학습에 쓰지 않는다.
+  if os.environ.get('B2_DATA_ORIGIN') in ('virtual','real'):p['data_origin']=os.environ['B2_DATA_ORIGIN']
   save(c,'project',p)
   return p
 

@@ -96,13 +96,25 @@ def configured_engine():
     return LlamaChat.connect(endpoint.rstrip('/')) if endpoint else None
 
 
+def _has_lora(url, lora):
+    import json as _json, urllib.request as _req
+    try:
+        with _req.urlopen(url + '/lora-adapters', timeout=3) as r:
+            return any(Path(x.get('path', '')).name == Path(lora).name for x in _json.load(r))
+    except Exception:
+        return False
+
+
 def start_engine(engine_dir, model, log_path):
     """The engine's URL. An engine already answering on the port is reused (one copy of the
     model in GPU memory). Raises RuntimeError when it is not installed or did not start."""
+    lora = os.environ.get('PNT_ENGINE_LORA', '').strip()   # v10.2 재학습 어댑터(없으면 원래 모델)
     with socket.socket() as sock:
         in_use = sock.connect_ex((HOST, PORT)) == 0
     if in_use:
         LlamaChat.connect(URL)
+        if lora and not _has_lora(URL, lora):
+            raise RuntimeError(f'{PORT} 포트의 엔진에 어댑터 {Path(lora).name} 가 붙어 있지 않습니다. 다른 PNT_ENGINE_PORT 를 쓰세요.')
         return URL
 
     exe = engine_dir / 'llama-server.exe'
@@ -113,7 +125,7 @@ def start_engine(engine_dir, model, log_path):
         process = subprocess.Popen(
             [str(exe), '-m', str(model), '-ngl', '99', '-c', str(ENGINE_CONTEXT), '-np', str(ENGINE_SLOTS),
              '--cache-ram', '0', '-fa', 'on', '--reasoning', 'off', '--host', HOST, '--port', str(PORT),
-             '--no-webui'],
+             '--no-webui', *(['--lora', lora] if lora else [])],
             cwd=engine_dir, stdout=stream, stderr=stream, creationflags=subprocess.CREATE_NO_WINDOW,
         )
     for _ in range(360):

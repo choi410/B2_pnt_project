@@ -33,7 +33,7 @@ app.include_router(requirements_router(legacy))
 app.include_router(approval_router(legacy))
 app.include_router(category_router(legacy))
 app.include_router(management_router(legacy))
-app.version='10.0.0'
+app.version='10.2.0'
 
 @app.get('/api/package-info')
 def package_info():

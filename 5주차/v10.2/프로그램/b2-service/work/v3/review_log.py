@@ -97,6 +97,14 @@ def _first_ai(item):
     return _snapshot(history[0]['record'] if history else item)
 
 
+def _prompt():
+    try:
+        from work.v3 import fast_ai
+        return fast_ai.VERSION, hashlib.sha256(fast_ai.JOINT_PROMPT.encode()).hexdigest()[:16]
+    except Exception:
+        return None, None
+
+
 def _origin(project):
     value = (project or {}).get('data_origin') or os.environ.get('B2_DATA_ORIGIN') or 'real'
     return value if value in ('virtual', 'real') else 'real'
@@ -133,7 +141,8 @@ def entry(w, action, item, meeting, actor, *, before=None, project=None, via='si
         'error_types': classify(action, ai, human, lines),
         'model': {'engine_model': os.environ.get('B2_ENGINE_MODEL') or metrics.get('model'),
                   'adapter': os.environ.get('B2_ADAPTER') or None,
-                  'pipeline': passes[0].get('pipeline'), 'model_label': metrics.get('model')},
+                  'pipeline': passes[0].get('pipeline'), 'model_label': metrics.get('model'),
+                  'extraction_version': _prompt()[0], 'prompt_sha256': _prompt()[1]},
         'origin': _origin(project),
         'holdout': fingerprint.lower() in holdout_hashes(),
         'review_seconds': None,
