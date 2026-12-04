@@ -47,3 +47,20 @@ def test_past_approval_is_not_a_condition_but_must_do_is():
     assert verify(AGREE('L2', 'L2', '연속'), {'after': '연속'}, b)[0] is False
     b = L('1. 단가', '[고객사] 견적 받아 보고 결정하겠습니다. 30으로 하죠.')
     assert verify(AGREE('L2', 'L2', '30'), {'after': '30'}, b)[0] is False
+
+
+def test_suggest_mode_keeps_state_and_promote_mode_changes_it(monkeypatch):
+    from work.v3 import state_judge
+    lines = L('1. 권취 텐션', '[pnt] 22 N 조건으로 시험했고 텔레스코핑 없었습니다.', '[고객사] 그럼 22로 정하겠습니다.')
+    ask = lambda block, item, examples: AGREE('L3', 'L2', '22 N')
+    item = lambda: {'title': '권취 텐션', 'before': '20 N', 'after': '22 N', 'business_state': '요청', 'evidence': ['L2']}
+    monkeypatch.delenv('B2_STATE_JUDGE', raising=False)
+    a = item(); n, m = state_judge.judge([a], lines, ask)
+    assert a['business_state'] == '요청' and a['state_judge']['suggested'] and m['state_judge_suggested'] == 1
+    from work.v3.review_tier import assess
+    assert any(r['code'] == 'judge_suggests' for r in assess(a, lines, [])['reasons'])
+    monkeypatch.setenv('B2_STATE_JUDGE', 'promote')
+    b = item(); state_judge.judge([b], lines, ask)
+    assert b['business_state'] == '확정' and b['evidence'] == ['L2', 'L3']
+    monkeypatch.setenv('B2_STATE_JUDGE', '0')
+    c = item(); assert state_judge.judge([c], lines, ask) == (0, {}) and 'state_judge' not in c

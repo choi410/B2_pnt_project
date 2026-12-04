@@ -455,6 +455,10 @@ def event_checks(e,quotes,siblings):
             if L>36 and L>3*max(mid,6):out.append({'kind':'shape','text':'같은 항목의 다른 기록보다 내용이 훨씬 깁니다. 값이 아니라 설명 문장일 수 있습니다.'})
     if norm(e.get('after')) and norm(e['after']) in norm(e['title']) and not e.get('title_checked'):
         out.append({'kind':'title','text':'항목명과 내용이 같거나 내용이 항목명을 되풀이합니다. 값이 빠졌거나 문장이 통째로 항목명이 된 것일 수 있습니다.'})
+    sj=e.get('state_judge') or {}
+    if sj.get('suggested') and e.get('business_state')!='확정' and e.get('review_state')!='확인됨':
+        said=(' "'+sj['accept_text']+'"') if sj.get('accept_text') else ''
+        out.append({'kind':'agreement','text':'AI가 다시 읽어 보니 합의된 것으로 보입니다'+said+'. 상태는 "'+str(e.get('business_state'))+'"(으)로 두었습니다. 합의가 맞으면 상태를 확정으로 고쳐 주세요.'})
     if e.get('ai_kind'):out.append({'kind':'scope','text':'AI가 이 항목을 요구·사양·납기가 아닌 "'+e['ai_kind']+'"(으)로 봤습니다. 변경이력에 둘 내용인지 확인해 주세요.'})
     mine=value_units(e.get('before'),e.get('after'));others=set()
     for o in siblings:

@@ -283,7 +283,7 @@ def extract(w,source_lines,topics,on_phase=None):
     enabled=analysis_cache.root() is not None and not llm.available()
     from work.v3 import state_judge
     from work.v3 import value_fix
-    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.VERSION if state_judge.enabled() else '')+('+'+value_fix.VERSION if value_fix.enabled() else '')}
+    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.tag() if state_judge.enabled() else '')+('+'+value_fix.VERSION if value_fix.enabled() else '')}
     started=time.perf_counter()
     cached=analysis_cache.read('meeting-extraction',inputs) if enabled else None
     if cached:

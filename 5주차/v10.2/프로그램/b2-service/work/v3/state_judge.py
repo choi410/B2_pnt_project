@@ -24,8 +24,20 @@ VERSION = 'state-judge-3'
 EXAMPLES = Path(__file__).with_name('state_examples.json')
 
 
+def mode():
+    """'suggest'(기본): 상태는 바꾸지 않고 '합의일 수 있음'을 검수 화면에 알린다.
+    'promote': 규칙을 통과하면 확정으로 올린다(숨김 평가에서 잘못된 합의 5건이 나와 기본에서 뺐다).
+    '0': 끈다."""
+    value = os.environ.get('B2_STATE_JUDGE', 'suggest').strip().lower()
+    return {'1': 'promote', 'promote': 'promote', '0': 'off', 'off': 'off'}.get(value, 'suggest')
+
+
 def enabled():
-    return os.environ.get('B2_STATE_JUDGE', '1') != '0'
+    return mode() != 'off'
+
+
+def tag():
+    return VERSION + ('' if mode() == 'promote' else '-' + mode())
 
 
 PROMPT = ('회의록의 안건 한 묶음과, 거기서 뽑은 변경 항목 하나가 주어진다. 이 회의에서 그 항목의 새 값이 정해졌는지 판단한다. '
@@ -256,7 +268,12 @@ def judge(items, source_lines, ask_fn=None):
             item['state_judge'] = {'v': VERSION, 'state': (answer or {}).get('state'), 'accept_line': (answer or {}).get('accept_line'),
                                    'value_line': (answer or {}).get('value_line'), 'promoted': ok, 'reason': reason,
                                    'examples': [e['kind'] for e in examples], 'example_pick': how}
-            if ok:
+            if ok and mode() == 'suggest':
+                # 상태는 1차 결과 그대로. 검수 화면이 '합의일 수 있음'과 수락 줄을 보여 준다.
+                accept_text = next((x['text'] for x in block if x['id'] == answer['accept_line']), '')
+                item['state_judge'].update(promoted=False, suggested=True, accept_text=accept_text[:160])
+                promoted += 1
+            elif ok:
                 cited = [answer['value_line'], answer['accept_line']]
                 order = [x['id'] for x in source_lines]
                 item['evidence'] = sorted(set(item.get('evidence') or []) | set(cited), key=order.index)
@@ -264,5 +281,6 @@ def judge(items, source_lines, ask_fn=None):
                 promoted += 1
         except Exception as exc:
             item['state_judge'] = {'v': VERSION, 'error': str(exc)[:120]}
-    return promoted, {'state_judge_asked': asked, 'state_judge_promoted': promoted,
+    return promoted, {'state_judge_asked': asked, 'state_judge_mode': mode(),
+                      ('state_judge_suggested' if mode() == 'suggest' else 'state_judge_promoted'): promoted,
                       'state_judge_seconds': round(time.perf_counter() - started, 2)}

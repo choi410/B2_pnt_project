@@ -144,7 +144,7 @@ def make_proposals(w,m,items,topics=()):
   identity=[proposal[k] for k in ('source_revision','category','title','before','after','business_state','evidence')]
   proposal['proposal_key']=hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()
   # v10.2: 상태 2단계 판단·신뢰도 기록은 검수 등급과 측정에 쓰도록 그대로 넘긴다.
-  proposal.update({k:item[k] for k in ('state_judge','confidence') if item.get(k)})
+  proposal.update({k:item[k] for k in ('state_judge','confidence','value_fix') if item.get(k)})
   out.append(proposal)
  return out
 

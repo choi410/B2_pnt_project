@@ -106,6 +106,11 @@ def assess(e,lines,history,checks=()):
     elif moved:
         add('human','conflict','이전 회의에서 확정된 값("'+str(latest.get('after'))+'")과 다른데 이전값이 비어 있습니다.')
     # ⑧ Independent re-ask, recorded at analysis time (absent for older analyses).
+    sj=e.get('state_judge') or {}
+    if sj.get('suggested') and state!='확정':
+        add('human','judge_suggests',f'AI 2단계 판단에서 합의로 보았습니다(수락 줄 {sj.get("accept_line")}). 상태는 바꾸지 않았으니 합의(확정)인지 원문을 확인해 주세요.')
+    if e.get('value_fix'):
+        add('quick','value_fixed','이전 값·새 값을 근거 문장의 "→"·"유지" 표현에 맞춰 규칙으로 고쳤습니다.')
     ra=e.get('reask') or {}
     if ra.get('state') and ra['state']!=state:add('human','reask_state',f'AI에게 상태만 다시 물었을 때 "{ra["state"]}"(으)로 답했습니다.')
     # ① Where the evidence sits in the minutes.
