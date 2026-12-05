@@ -1,35 +1,35 @@
 [
  {
   "id": "M01",
-  "project": "가람에너지 전극 슬리터 1호기",
+  "project": "가온에너지 전극 슬리터 1호기",
   "title": "슬리팅 속도 협의",
   "date": "2026-09-14",
   "file": "M01.xlsx",
-  "sha256": "c9f36274b40cc7b6bdec134c46ae57dad92520e38bd807358741b5c3686c4599"
+  "sha256": "613d6ec4fa50cc89bfa613ec01d49bb709d34bdd76f09be819b6ec75f7611de5"
  },
  {
   "id": "M02",
-  "project": "가람에너지 전극 슬리터 1호기",
+  "project": "가온에너지 전극 슬리터 1호기",
   "title": "슬리팅 속도 검토",
   "date": "2026-09-28",
   "file": "M02.xlsx",
-  "sha256": "2201ca59b7287ab3ad6862c62739d76d79d83cef85ff0e37c149b17d48d13a5c"
+  "sha256": "374c19bc9646743a5d51e739e08f5b108679e02b8ac579077cb4193e2b06a10d"
  },
  {
   "id": "M03",
-  "project": "가람에너지 전극 슬리터 1호기",
+  "project": "가온에너지 전극 슬리터 1호기",
   "title": "슬리팅 속도 결정",
   "date": "2026-10-12",
   "file": "M03.xlsx",
-  "sha256": "ead2e83d4dcf3e0a7e8c6c902ad45ee4100814ba12d66e69db74ee4dc6d638d9"
+  "sha256": "c7edbac7b36b907d384651439c02dbb032a52b4a5b5644f4c39fe1dd6def6f4a"
  },
  {
   "id": "M04",
-  "project": "가람에너지 전극 슬리터 1호기",
+  "project": "가온에너지 전극 슬리터 1호기",
   "title": "슬리팅 속도 재협의",
   "date": "2026-11-09",
   "file": "M04.xlsx",
-  "sha256": "7c52b71cde7e62573879e5dba02243927e1b8d69bd8bfe7f935e61df5a4dd951"
+  "sha256": "d501ffdf504515f9827c0195de65d24e8c5a4ca3466c2359f1ed61fec1058b60"
  },
  {
   "id": "M05",
@@ -37,7 +37,7 @@
   "title": "노칭기 종합 사양 회의",
   "date": "2026-11-16",
   "file": "M05.xlsx",
-  "sha256": "65bcccd4c4569fc754b7584e7b2db16a7d6a37bde9c67636f93b074c913e85f3"
+  "sha256": "400d3d4d15b2b799691d03c702c6008e847696491104c15c46e37371aae23709"
  },
  {
   "id": "M06",
@@ -45,7 +45,7 @@
   "title": "노칭 속도 회신",
   "date": "2026-11-30",
   "file": "M06.xlsx",
-  "sha256": "1f9a7742dbad87959995555c1a151898ec69bc2a3a38bd8a78cb992ca74bc7f1"
+  "sha256": "3f3a28d3a9b7b330cb9c77f51aa9dd2cd026c978b2c7949eab48753929c43789"
  },
  {
   "id": "M07",
@@ -53,7 +53,7 @@
   "title": "노칭 속도 회신",
   "date": "2026-11-30",
   "file": "M07.xlsx",
-  "sha256": "1f9a7742dbad87959995555c1a151898ec69bc2a3a38bd8a78cb992ca74bc7f1",
+  "sha256": "3f3a28d3a9b7b330cb9c77f51aa9dd2cd026c978b2c7949eab48753929c43789",
   "reupload_of": "M06"
  },
  {
@@ -62,7 +62,7 @@
   "title": "스태킹 사양 협의",
   "date": "2026-10-20",
   "file": "M08.xlsx",
-  "sha256": "0edea0a1e0bbe1889e99dffd66f6b1d7b5369e82d825d93ba27bda57fe574b5c"
+  "sha256": "d522e06dc26697fcfe1c278d8a38797fde135474047b21a57d67a7c33b493a0c"
  },
  {
   "id": "M09",
@@ -70,7 +70,7 @@
   "title": "정렬 정밀도 회신",
   "date": "2026-11-03",
   "file": "M09.xlsx",
-  "sha256": "b5d417ad48845978a1deb926d1e201417024e2709294f227377c71a82efa7b70"
+  "sha256": "fc3a1e32998631027d55b6c23e8fa68c7949d13e6c2d3895ec9d1564aa66ffe6"
  },
  {
   "id": "M10",
@@ -78,7 +78,7 @@
   "title": "와인더 장력 협의",
   "date": "2026-10-06",
   "file": "M10.xlsx",
-  "sha256": "93cc4db0ece5f0750218ea372aa3a1eade17288bb3b4515eba886efc627f148c"
+  "sha256": "7bef120bc114c18d1e7f8b9ae299dc3334cea3a79216a27c545ad5677e77b9d6"
  },
  {
   "id": "M11",
@@ -86,7 +86,7 @@
   "title": "와인더 장력 결과",
   "date": "2026-10-20",
   "file": "M11.xlsx",
-  "sha256": "1f5c00d18ef7b9e851ca205eed5b252b9d0f4a01933fa78495a7468f7a84af91"
+  "sha256": "9a8353c0f3929c723ac85be9ec7781093289b1bc87fbaae774e6d7f289e534f2"
  },
  {
   "id": "M12",
@@ -94,7 +94,7 @@
   "title": "믹서 시운전 결과 공유",
   "date": "2026-09-22",
   "file": "M12.xlsx",
-  "sha256": "6e7979561aaffba0287eadfdaf523c831e5bfa09ab5d97bf8cab3fffdce8fac9"
+  "sha256": "419ec408a5b7258e6356bd5049bd77f736c01ca6b5b27ae7d0f5e64b8ff2f973"
  },
  {
   "id": "M13",
@@ -102,7 +102,7 @@
   "title": "믹서 검수 회의",
   "date": "2026-10-08",
   "file": "M13.xlsx",
-  "sha256": "c2b0fa2c7de02514b0e9b61209a55e973b2e442da4eb9e8f60d44791e4d878ec"
+  "sha256": "4c2742baaadc0535ec93d407347b86d5fbb8cbaf189ca688151b30513c64dc7a"
  },
  {
   "id": "M14",
@@ -110,7 +110,7 @@
   "title": "진공도 회신",
   "date": "2026-10-22",
   "file": "M14.xlsx",
-  "sha256": "ef63235890b9162f94832911730844e4bb53391cbdf6e85adf6132397cf7768e"
+  "sha256": "28cf19d34600c635d5b60d33eac4d75b5fc87989ade09f139dca538a32bb57ec"
  },
  {
   "id": "M15",
@@ -118,7 +118,7 @@
   "title": "주액량 협의",
   "date": "2026-10-13",
   "file": "M15.xlsx",
-  "sha256": "d1a52bb218559ba552700f32a2d32a954ac0d4683c466e11924641c0b4b1b827"
+  "sha256": "9a228a1ad6e959c6710d4e6edc39ea05b758a58838ba4a6878fe374712580868"
  },
  {
   "id": "M16",
@@ -126,7 +126,7 @@
   "title": "주액량 함침 결과",
   "date": "2026-10-27",
   "file": "M16.xlsx",
-  "sha256": "74caac4e1b4b771ca85ef75694d4b0fd72625923564807e2d198402ca7cdf4a3"
+  "sha256": "79d78f0e0013c0ef127571f0df545103822a8bcadd9ee15c070d1b4b480a217c"
  },
  {
   "id": "M17",
@@ -134,7 +134,7 @@
   "title": "주액기 정기 점검 회의",
   "date": "2026-11-24",
   "file": "M17.xlsx",
-  "sha256": "34cf492326c5b1e48ab2bd63de0777750965020311956229d7d2856af60372f9"
+  "sha256": "40be4f8000a0d973ec2d409de22193fc79d6c63985db4bf9249e451f2bfe865b"
  },
  {
   "id": "M18",
@@ -142,7 +142,7 @@
   "title": "용접 조건 협의",
   "date": "2026-09-30",
   "file": "M18.xlsx",
-  "sha256": "29ee4b3518d30063a8946d79fdcf4405a90b5bcb79d0deb55f095c881e8d9053"
+  "sha256": "3c279a06a93480a65bced872ea06d1cac3a9b408ea91f3d6fee91f66f6af25c1"
  },
  {
   "id": "M19",
@@ -150,7 +150,7 @@
   "title": "용접 조건 회신",
   "date": "2026-10-14",
   "file": "M19.xlsx",
-  "sha256": "6c84a898cacf5f7becbfe023d8d821c8a6daa43f161c0353cf1e968d347e4c4b"
+  "sha256": "479b9e2e05dc6e7472d63d663fbed4f67343de7e005a884f522249bd446bcfd7"
  },
  {
   "id": "M20",
@@ -158,7 +158,7 @@
   "title": "용접 조건 회신",
   "date": "2026-10-14",
   "file": "M20.xlsx",
-  "sha256": "a3a15bb73e0b86d71f938b67bfe788c02c3897964917d244241ca892865f8876",
+  "sha256": "862b34065481bdbbee3b0b5612c247cebe2e28a4b8eab73b7727b034aa2a545a",
   "resave_of": "M19"
  },
  {
@@ -167,31 +167,31 @@
   "title": "용접 출력 재검토",
   "date": "2026-11-18",
   "file": "M21.xlsx",
-  "sha256": "90137a5aad287c8756a863a3669b9bdbf0a4c9f0dab93a4f8f40d3ced1553e1f"
+  "sha256": "b695b70475b204b0bb96083736605793ec69e3c44646a126bfb1e1a03b8b45d9"
  },
  {
   "id": "M22",
-  "project": "단비셀 화성 충방전기 2라인",
+  "project": "단아셀 화성 충방전기 2라인",
   "title": "충방전 조건 협의",
   "date": "2026-10-01",
   "file": "M22.xlsx",
-  "sha256": "ec8f4a01e78eb7f2455317f6a26fc674c1e9d52a6913585bcb33b8cf7e383550"
+  "sha256": "2f22d4d3f21d6c65838278251ea45036094215622ebead2f9e02959e433ddf3a"
  },
  {
   "id": "M23",
-  "project": "단비셀 화성 충방전기 2라인",
+  "project": "단아셀 화성 충방전기 2라인",
   "title": "충전 전류 회신",
   "date": "2026-10-15",
   "file": "M23.xlsx",
-  "sha256": "53ffa74577bb8414e1c5a830a79d270ab98b902bd8ba36259eff27552fb1a01a"
+  "sha256": "5262b8d9e91cb41fe4267dd6b4a310be8b0b172d5c96b4c682664780781e80d7"
  },
  {
   "id": "M24",
-  "project": "단비셀 화성 충방전기 2라인",
+  "project": "단아셀 화성 충방전기 2라인",
   "title": "충방전기 라인 운영 회의",
   "date": "2026-11-12",
   "file": "M24.xlsx",
-  "sha256": "75bf1ddaed3ea467d42cd9dc6349527580394be3d1f4e7b38822f8c2a72b3a58"
+  "sha256": "115c8467f3c89a536cd607bfe53054fbba450e9c5814a6a99af0b8d2d15bfb8c"
  },
  {
   "id": "M25",
@@ -199,7 +199,7 @@
   "title": "검사기 사양 협의",
   "date": "2026-10-19",
   "file": "M25.xlsx",
-  "sha256": "7d3a00ca43d1f10757d7049203684ab7a7c13638b2defeddc2169fb8ddf267e4"
+  "sha256": "c93ed8d111eac77a786e41abbe975bc40b482b6aa463e21b160c85d852950024"
  },
  {
   "id": "M26",
@@ -207,7 +207,7 @@
   "title": "검출 크기 회신",
   "date": "2026-11-02",
   "file": "M26.xlsx",
-  "sha256": "000af15037ce670298cf15c41b062f5a71080c4b8d9dac5c5c075104d9c60ebc"
+  "sha256": "37635e4a0518c9a565ebdbf4d5b3ba7d1f7cd40e6ef160b28f227be8b3ddb56d"
  },
  {
   "id": "M27",
@@ -215,7 +215,7 @@
   "title": "불량 마킹 결정",
   "date": "2026-11-16",
   "file": "M27.xlsx",
-  "sha256": "ede4d39fd897b9c58a94b7c135bb3810b9c20daf1b4c4fd6a176d8f885c5e812"
+  "sha256": "30d57e3e78fd6336787f7a0f8322a028f23deaaee043c25f474538c95d4da944"
  },
  {
   "id": "M28",
@@ -223,7 +223,7 @@
   "title": "프레스 정기 회의",
   "date": "2026-10-26",
   "file": "M28.xlsx",
-  "sha256": "0331fbb6c66fa9755364e3a1537a0d2173b1400a2cab201f882e14aa9f302267"
+  "sha256": "d6ee790f74c714bec19b57dfb7184cbff0353e717e50bf38c8729cff9eb3db69"
  },
  {
   "id": "M29",
@@ -231,7 +231,7 @@
   "title": "프레스 설치 회의",
   "date": "2026-11-09",
   "file": "M29.xlsx",
-  "sha256": "147aa56a8b46aca969bf0a52554e12048adb116780e779f98d6d2b89d4d229e3"
+  "sha256": "34d1d084a16c194b3b1eb7dc923b242ae80bcd3ceb9d0117a6561b34729f5bf8"
  },
  {
   "id": "M30",
@@ -239,6 +239,6 @@
   "title": "프레스 인수 회의",
   "date": "2026-11-23",
   "file": "M30.xlsx",
-  "sha256": "e00f927efa2d6773fa4e8db05b13a7d8e7a23a242ee8c66cc4fa4fd168165118"
+  "sha256": "4516d7dbb5e525122dd3a47db1f3e1c17acdf40e6c6a586b211b04951a79299f"
  }
 ]
