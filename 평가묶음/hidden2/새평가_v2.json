@@ -1,0 +1,1669 @@
+{
+ "meta": {
+  "name": "새 평가 v2 (숨김 30건)",
+  "documents": 30,
+  "truth_items": 39,
+  "states": {
+   "요청": 12,
+   "보류": 6,
+   "합의": 17,
+   "철회": 4
+  },
+  "no_change_documents": 7,
+  "note": "모든 회사·프로젝트·수치는 가상. v1을 두 번 쓴 뒤 만든 새 숨김 묶음. 개발 중에는 보지 않고 마지막 측정에만 사용. 재학습 데이터에 넣지 않는다."
+ },
+ "documents": [
+  {
+   "id": "M01",
+   "project": "가람에너지 전극 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-09-14",
+   "title": "슬리팅 속도 협의",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "현 사양 슬리팅 속도는 80 m/min입니다.",
+     "customer": "증설 물량 때문에 100 m/min으로 올려 주셨으면 합니다.",
+     "owner": "가상 기계팀",
+     "due": "9/28",
+     "note": ""
+    },
+    {
+     "heading": "2. 칼날 교체 주기",
+     "pnt": "칼날 교체 주기는 기존과 같이 2주입니다.",
+     "customer": "네 알겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "80 m/min",
+     "after": "100 m/min",
+     "after_accept": [
+      "100 m/min"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "직접 요청",
+    "변경 없는 안건이 섞임",
+    "시리즈 1/4"
+   ]
+  },
+  {
+   "id": "M02",
+   "project": "가람에너지 전극 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-09-28",
+   "title": "슬리팅 속도 검토",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "100 m/min은 버 높이가 기준을 넘습니다. 90 m/min까지는 가능합니다.",
+     "customer": "90이면 생산 계획에 조금 모자라지만, 버 데이터 한 번 더 보고 다음 회의에서 정하죠.",
+     "owner": "",
+     "due": "10/12",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "80 m/min",
+     "after": "90 m/min",
+     "after_accept": [
+      "90 m/min",
+      "100 m/min"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류",
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "간접 표현",
+    "돌려 말한 보류",
+    "시리즈 2/4"
+   ]
+  },
+  {
+   "id": "M03",
+   "project": "가람에너지 전극 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-10-12",
+   "title": "슬리팅 속도 결정",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "버 높이 재측정 결과 90 m/min에서 모두 5 ㎛ 이내였습니다.",
+     "customer": "데이터 좋네요. 90으로 적용해 주세요.",
+     "owner": "가상 기계팀",
+     "due": "10/26",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "80 m/min",
+     "after": "90 m/min",
+     "after_accept": [
+      "90 m/min"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "돌려 말한 합의",
+    "사양 아닌 숫자",
+    "시리즈 3/4"
+   ]
+  },
+  {
+   "id": "M04",
+   "project": "가람에너지 전극 슬리터 1호기",
+   "equipment": "슬리터",
+   "date": "2026-11-09",
+   "title": "슬리팅 속도 재협의",
+   "topics": [
+    {
+     "heading": "1. 슬리팅 속도",
+     "pnt": "90 m/min 운전 중 칼날 마모가 예상보다 빠릅니다. 85 m/min으로 낮추는 걸 제안드립니다.",
+     "customer": "칼날 비용 생각하면 85가 낫겠네요. 85로 바꾸시죠. 지난번 90은 취소합니다.",
+     "owner": "가상 기계팀",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "슬리팅 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "90 m/min",
+     "after": "85 m/min",
+     "after_accept": [
+      "85 m/min"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "이전 합의를 뒤집음",
+    "시리즈 4/4"
+   ],
+   "expect_check": "이전 합의(90)와 다른 새 합의(85): 합의 충돌 경고 대상"
+  },
+  {
+   "id": "M05",
+   "project": "다온셀 노칭기 2호기",
+   "equipment": "노칭기",
+   "date": "2026-11-16",
+   "title": "노칭기 종합 사양 회의",
+   "topics": [
+    {
+     "heading": "1. 노칭 속도",
+     "pnt": "현재 노칭 속도는 분당 120 타발입니다.",
+     "customer": "분당 140 타발로 올릴 수 있는지 검토해 주세요.",
+     "owner": "가상 설계",
+     "due": "11/30",
+     "note": ""
+    },
+    {
+     "heading": "2. 금형 수명",
+     "pnt": "금형 수명 기준 50만 타발 그대로입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 비전 검사",
+     "pnt": "탭 위치 비전 검사는 현재 1대입니다.",
+     "customer": "양면 보려면 2대가 필요합니다. 1대 추가해 주세요.",
+     "owner": "가상 전장",
+     "due": "12/07",
+     "note": ""
+    },
+    {
+     "heading": "4. 분진 집진",
+     "pnt": "집진기 풍량을 20 ㎥/min에서 25 ㎥/min으로 올리는 건 고객 환경팀 판단을 기다리고 있습니다.",
+     "customer": "환경팀 회신 오면 알려 드리겠습니다. 그때까진 20으로 갑니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "5. 탭 폭",
+     "pnt": "탭 폭은 지난번 합의한 12 mm 유지합니다.",
+     "customer": "이상 없습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "6. 스크랩 처리",
+     "pnt": "스크랩 컨베이어 길이를 늘려 달라고 하셨던 건은요?",
+     "customer": "라인 배치가 바뀌어서 필요 없어졌습니다. 그 건은 접겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "7. 전원",
+     "pnt": "전원 사양 AC 380 V 3상입니다.",
+     "customer": "확인.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "8. 조명",
+     "pnt": "작업등 LED로 교체합니다.",
+     "customer": "좋아요. 그렇게 해 주세요.",
+     "owner": "가상 전장",
+     "due": "11/25",
+     "note": ""
+    },
+    {
+     "heading": "9. 출하",
+     "pnt": "출하는 12월 22일입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "10. 예비 금형",
+     "pnt": "예비 금형 1세트 포함입니다.",
+     "customer": "알겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "11. 매뉴얼",
+     "pnt": "매뉴얼은 국문·영문 각 2부.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "12. 시운전 인원",
+     "pnt": "PNT 측 3명 상주합니다.",
+     "customer": "숙소는 저희가 준비합니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "13. 기타",
+     "pnt": "특이사항 없음.",
+     "customer": "",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "노칭 속도",
+     "item_aliases": [
+      "타발 속도",
+      "SPM"
+     ],
+     "before": "분당 120 타발",
+     "after": "분당 140 타발",
+     "after_accept": [
+      "분당 140 타발",
+      "140 타발",
+      "140 SPM",
+      "140"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "비전 검사 대수",
+     "item_aliases": [
+      "비전 카메라",
+      "탭 위치 비전"
+     ],
+     "before": "1대",
+     "after": "2대",
+     "after_accept": [
+      "2대",
+      "1대 추가"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "집진기 풍량",
+     "item_aliases": [
+      "집진 풍량"
+     ],
+     "before": "20 ㎥/min",
+     "after": "25 ㎥/min",
+     "after_accept": [
+      "25 ㎥/min"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류"
+     ]
+    },
+    {
+     "item": "스크랩 컨베이어 길이",
+     "item_aliases": [
+      "스크랩 컨베이어"
+     ],
+     "before": "",
+     "after": "연장",
+     "after_accept": [
+      "연장",
+      "길이 연장"
+     ],
+     "state": "철회",
+     "state_accept": [
+      "철회"
+     ]
+    },
+    {
+     "item": "작업등",
+     "item_aliases": [
+      "조명"
+     ],
+     "before": "",
+     "after": "LED",
+     "after_accept": [
+      "LED",
+      "LED 교체"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "긴 회의록(안건 13개)",
+    "돌려 말한 철회",
+    "돌려 말한 합의",
+    "변경 없는 안건이 섞임",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "M06",
+   "project": "다온셀 노칭기 2호기",
+   "equipment": "노칭기",
+   "date": "2026-11-30",
+   "title": "노칭 속도 회신",
+   "topics": [
+    {
+     "heading": "1. 노칭 속도",
+     "pnt": "140 타발은 금형 발열 때문에 어렵고 135 타발까지 확인됐습니다.",
+     "customer": "135면 됩니다. 그 값으로 확정해 주세요.",
+     "owner": "가상 설계",
+     "due": "12/14",
+     "note": "확정"
+    },
+    {
+     "heading": "2. 비전 검사",
+     "pnt": "카메라 1대 추가 견적 보내드렸습니다.",
+     "customer": "구매팀 검토 중입니다.",
+     "owner": "",
+     "due": "",
+     "note": "검토 중"
+    }
+   ],
+   "truth": [
+    {
+     "item": "노칭 속도",
+     "item_aliases": [
+      "타발 속도",
+      "SPM"
+     ],
+     "before": "분당 120 타발",
+     "after": "분당 135 타발",
+     "after_accept": [
+      "분당 135 타발",
+      "135 타발",
+      "135 SPM",
+      "135"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "비전 검사 대수",
+     "item_aliases": [
+      "비전 카메라"
+     ],
+     "before": "1대",
+     "after": "2대",
+     "after_accept": [
+      "2대",
+      "1대 추가"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청",
+      "보류"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "요청과 다른 값으로 합의",
+    "지난 회의를 가리킴"
+   ]
+  },
+  {
+   "id": "M07",
+   "project": "다온셀 노칭기 2호기",
+   "equipment": "노칭기",
+   "date": "2026-11-30",
+   "title": "노칭 속도 회신",
+   "topics": [],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "같은 파일 재등록",
+    "변경 없음"
+   ],
+   "reupload_of": "M06",
+   "expect_check": "같은 파일을 다시 올림: 새 변경을 또 만들지 않아야 함"
+  },
+  {
+   "id": "M08",
+   "project": "바른테크 Z-스태킹기 1호기",
+   "equipment": "스태킹기",
+   "date": "2026-10-20",
+   "title": "스태킹 사양 협의",
+   "topics": [
+    {
+     "heading": "1. 스태킹 관련",
+     "pnt": "①택트 0.8s/매 → 0.6s/매 요청 검토 결과 0.65s까지 가능\n②분리막 장력 1.2N 유지\n③정렬 정밀도 ±0.3mm → ±0.2mm 요청 받았음",
+     "customer": "①0.65로 OK\n②OK\n③±0.2 꼭 필요함. 검토 부탁",
+     "owner": "가상 설계",
+     "due": "11/03",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "스태킹 택트",
+     "item_aliases": [
+      "택트",
+      "택트 타임"
+     ],
+     "before": "0.8 s/매",
+     "after": "0.65 s/매",
+     "after_accept": [
+      "0.65 s/매",
+      "0.65s",
+      "0.65 s"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "정렬 정밀도",
+     "item_aliases": [
+      "얼라인 정밀도",
+      "정렬"
+     ],
+     "before": "±0.3 mm",
+     "after": "±0.2 mm",
+     "after_accept": [
+      "±0.2 mm"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "한 칸에 여러 안건",
+    "약어",
+    "변경 없는 안건이 섞임"
+   ],
+   "layout": {
+    "merge": true
+   }
+  },
+  {
+   "id": "M09",
+   "project": "바른테크 Z-스태킹기 1호기",
+   "equipment": "스태킹기",
+   "date": "2026-11-03",
+   "title": "정렬 정밀도 회신",
+   "topics": [
+    {
+     "heading": "1. 정렬 정밀도",
+     "pnt": "얼라인 카메라 고해상도로 바꾸면 ±0.2mm 가능. 비용 추가 발생.",
+     "customer": "비용 확인 후 진행 여부 알려드릴께요.",
+     "owner": "가상 전장",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 피더 매거진",
+     "pnt": "매거진 용량 200매 → 300매 변경 요청하신것 반영 완료.",
+     "customer": "확인했숩니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "정렬 정밀도",
+     "item_aliases": [
+      "얼라인 정밀도",
+      "정렬"
+     ],
+     "before": "±0.3 mm",
+     "after": "±0.2 mm",
+     "after_accept": [
+      "±0.2 mm"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류",
+      "요청"
+     ]
+    },
+    {
+     "item": "매거진 용량",
+     "item_aliases": [
+      "피더 매거진"
+     ],
+     "before": "200매",
+     "after": "300매",
+     "after_accept": [
+      "300매"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의",
+      "확정"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "오타·약어",
+    "간접 표현",
+    "지난 회의를 가리킴"
+   ]
+  },
+  {
+   "id": "M10",
+   "project": "새봄전지 와인더 2호기",
+   "equipment": "와인더",
+   "date": "2026-10-06",
+   "title": "와인더 장력 협의",
+   "topics": [
+    {
+     "heading": "1. 권취 장력",
+     "pnt": "권취 장력 8 N을 10 N으로 올려 달라는 요청 주셨습니다.",
+     "customer": "",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 맨드릴 직경",
+     "pnt": "",
+     "customer": "맨드릴 직경은 그대로 6 mm입니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 테이프 부착",
+     "pnt": "종단 테이프 길이 20 mm → 25 mm 변경",
+     "customer": "좋습니다 그걸로 하시죠",
+     "owner": "가상 기계",
+     "due": "10/20",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "권취 장력",
+     "item_aliases": [
+      "장력"
+     ],
+     "before": "8 N",
+     "after": "10 N",
+     "after_accept": [
+      "10 N"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "종단 테이프 길이",
+     "item_aliases": [
+      "테이프 길이"
+     ],
+     "before": "20 mm",
+     "after": "25 mm",
+     "after_accept": [
+      "25 mm"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "빈 칸",
+    "양식 행 위치가 다름",
+    "변경 없는 안건이 섞임"
+   ],
+   "layout": {
+    "shift": 2
+   }
+  },
+  {
+   "id": "M11",
+   "project": "새봄전지 와인더 2호기",
+   "equipment": "와인더",
+   "date": "2026-10-20",
+   "title": "와인더 장력 결과",
+   "topics": [
+    {
+     "heading": "1. 권취 장력",
+     "pnt": "10 N 시험 시 분리막 주름 발생. 9 N 제안.",
+     "customer": "주름 나면 안 되죠. 9 N으로 진행합시다.",
+     "owner": "가상 기계",
+     "due": "11/03",
+     "note": ""
+    },
+    {
+     "heading": "2. 이전 안건",
+     "pnt": "테이프 길이는 지난번 정한 대로 적용했습니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "권취 장력",
+     "item_aliases": [
+      "장력"
+     ],
+     "before": "8 N",
+     "after": "9 N",
+     "after_accept": [
+      "9 N"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [
+    {
+     "item": "종단 테이프 길이",
+     "after": "25 mm"
+    }
+   ],
+   "tags": [
+    "요청과 다른 값으로 합의",
+    "돌려 말한 합의"
+   ]
+  },
+  {
+   "id": "M12",
+   "project": "하람소재 슬러리 믹서 1호기",
+   "equipment": "믹서",
+   "date": "2026-09-22",
+   "title": "믹서 시운전 결과 공유",
+   "topics": [
+    {
+     "heading": "1. 시운전 결과",
+     "pnt": "3회 혼합 시험 점도 4,200 / 4,350 / 4,280 cP로 기준(4,000~4,500) 안입니다.",
+     "customer": "결과 좋네요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 일정",
+     "pnt": "최종 검수는 10월 8일, 출하는 10월 15일입니다.",
+     "customer": "그 일정으로 부탁드립니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 인원",
+     "pnt": "검수 참석은 PNT 4명, 고객사 3명.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "M13",
+   "project": "하람소재 슬러리 믹서 1호기",
+   "equipment": "믹서",
+   "date": "2026-10-08",
+   "title": "믹서 검수 회의",
+   "topics": [
+    {
+     "heading": "1. 교반 속도",
+     "pnt": "교반 속도 상한 60 rpm은 그대로 둡니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 진공도",
+     "pnt": "진공도를 -90 kPa에서 -95 kPa로 높이고 싶다고 하셨는데 펌프 사양 확인 중입니다.",
+     "customer": "회신 기다리겠습니다.",
+     "owner": "가상 기계",
+     "due": "10/22",
+     "note": "검토 중"
+    },
+    {
+     "heading": "3. 시험 결과",
+     "pnt": "검수 배치 2회 고형분 62.1%, 61.8%로 합격입니다.",
+     "customer": "확인했습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "진공도",
+     "item_aliases": [
+      "진공 압력"
+     ],
+     "before": "-90 kPa",
+     "after": "-95 kPa",
+     "after_accept": [
+      "-95 kPa"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "사양 아닌 숫자",
+    "변경 없는 안건이 섞임"
+   ]
+  },
+  {
+   "id": "M14",
+   "project": "하람소재 슬러리 믹서 1호기",
+   "equipment": "믹서",
+   "date": "2026-10-22",
+   "title": "진공도 회신",
+   "topics": [
+    {
+     "heading": "1. 진공도",
+     "pnt": "현재 펌프로 -95 kPa 도달은 되지만 유지 시간이 짧습니다. 펌프 교체가 필요합니다.",
+     "customer": "펌프 교체까지는 무리입니다. 요청은 내리겠습니다. -90으로 갑시다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "진공도",
+     "item_aliases": [
+      "진공 압력"
+     ],
+     "before": "-90 kPa",
+     "after": "-95 kPa",
+     "after_accept": [
+      "-95 kPa"
+     ],
+     "state": "철회",
+     "state_accept": [
+      "철회"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "돌려 말한 철회"
+   ]
+  },
+  {
+   "id": "M15",
+   "project": "누리배터리 전해액 주액기 1호기",
+   "equipment": "주액기",
+   "date": "2026-10-13",
+   "title": "주액량 협의",
+   "topics": [
+    {
+     "heading": "1. 주액량",
+     "pnt": "셀당 주액량 5.2 g을 5.5 g으로 올리는 안입니다.",
+     "customer": "좋습니다. 다만 함침 시험에서 문제 없을 때만 진행해 주세요.",
+     "owner": "가상 공정",
+     "due": "10/27",
+     "note": ""
+    },
+    {
+     "heading": "2. 주액 노즐",
+     "pnt": "노즐 수량 4개 → 6개로 증설",
+     "customer": "6개로 확정합니다.",
+     "owner": "가상 기계",
+     "due": "11/10",
+     "note": "확정"
+    }
+   ],
+   "truth": [
+    {
+     "item": "주액량",
+     "item_aliases": [
+      "셀당 주액량"
+     ],
+     "before": "5.2 g",
+     "after": "5.5 g",
+     "after_accept": [
+      "5.5 g"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청",
+      "보류"
+     ]
+    },
+    {
+     "item": "주액 노즐 수량",
+     "item_aliases": [
+      "노즐 수량",
+      "주액 노즐"
+     ],
+     "before": "4개",
+     "after": "6개",
+     "after_accept": [
+      "6개"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "합의처럼 보이다 조건이 붙음",
+    "조건부"
+   ]
+  },
+  {
+   "id": "M16",
+   "project": "누리배터리 전해액 주액기 1호기",
+   "equipment": "주액기",
+   "date": "2026-10-27",
+   "title": "주액량 함침 결과",
+   "topics": [
+    {
+     "heading": "1. 주액량",
+     "pnt": "함침 시험 결과 5.5 g에서 문제 없었습니다.",
+     "customer": "그럼 말씀드린 대로 5.5로 진행해 주세요.",
+     "owner": "가상 공정",
+     "due": "11/10",
+     "note": ""
+    },
+    {
+     "heading": "2. 진공 대기 시간",
+     "pnt": "주액 후 진공 대기 30초는 변경 없습니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "주액량",
+     "item_aliases": [
+      "셀당 주액량"
+     ],
+     "before": "5.2 g",
+     "after": "5.5 g",
+     "after_accept": [
+      "5.5 g"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "돌려 말한 합의",
+    "지난 회의를 가리킴",
+    "변경 없는 안건이 섞임"
+   ]
+  },
+  {
+   "id": "M17",
+   "project": "누리배터리 전해액 주액기 1호기",
+   "equipment": "주액기",
+   "date": "2026-11-24",
+   "title": "주액기 정기 점검 회의",
+   "topics": [
+    {
+     "heading": "1. 점검 결과",
+     "pnt": "노즐 6개 모두 정상, 주액 편차 ±0.05 g.",
+     "customer": "수고하셨습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 다음 점검",
+     "pnt": "다음 점검은 2월입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "M18",
+   "project": "마루에너지 탭 용접기 3호기",
+   "equipment": "탭 용접기",
+   "date": "2026-09-30",
+   "title": "용접 조건 협의",
+   "topics": [
+    {
+     "heading": "1. 용접 출력",
+     "pnt": "초음파 용접 출력 2.0 kW → 2.4 kW 요청 건, 혼 수명 영향 검토 후 회신드리겠습니다.",
+     "customer": "네 기다리겠습니다.",
+     "owner": "가상 설계",
+     "due": "10/14",
+     "note": "보류"
+    },
+    {
+     "heading": "2. 용접 시간",
+     "pnt": "용접 시간 0.3초를 0.25초로 줄여 주세요.",
+     "customer": "택트 때문에 꼭 필요합니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "용접 출력",
+     "item_aliases": [
+      "초음파 출력"
+     ],
+     "before": "2.0 kW",
+     "after": "2.4 kW",
+     "after_accept": [
+      "2.4 kW"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류"
+     ]
+    },
+    {
+     "item": "용접 시간",
+     "item_aliases": [
+      "용접시간"
+     ],
+     "before": "0.3초",
+     "after": "0.25초",
+     "after_accept": [
+      "0.25초"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "보류",
+    "직접 요청",
+    "pnt 칸에 고객 요청"
+   ]
+  },
+  {
+   "id": "M19",
+   "project": "마루에너지 탭 용접기 3호기",
+   "equipment": "탭 용접기",
+   "date": "2026-10-14",
+   "title": "용접 조건 회신",
+   "topics": [
+    {
+     "heading": "1. 용접 출력 / 용접 시간",
+     "pnt": "출력: 2.4 kW 시 혼 수명 30% 감소, 2.2 kW 권장\n시간: 0.25초 가능",
+     "customer": "출력 2.2 kW 수용\n시간 0.25초 적용 바랍니다",
+     "owner": "가상 설계",
+     "due": "10/28",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "용접 출력",
+     "item_aliases": [
+      "초음파 출력"
+     ],
+     "before": "2.0 kW",
+     "after": "2.2 kW",
+     "after_accept": [
+      "2.2 kW"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "용접 시간",
+     "item_aliases": [
+      "용접시간"
+     ],
+     "before": "0.3초",
+     "after": "0.25초",
+     "after_accept": [
+      "0.25초"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "한 칸에 여러 안건",
+    "요청과 다른 값으로 합의",
+    "돌려 말한 합의"
+   ],
+   "layout": {
+    "merge": true,
+    "shift": 1
+   }
+  },
+  {
+   "id": "M20",
+   "project": "마루에너지 탭 용접기 3호기",
+   "equipment": "탭 용접기",
+   "date": "2026-10-14",
+   "title": "용접 조건 회신",
+   "topics": [],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "내용 같은 재등록(파일 다름)",
+    "변경 없음"
+   ],
+   "resave_of": "M19",
+   "expect_check": "같은 내용을 다시 저장해 올림: 새 변경을 또 만들지 않거나 확인 필요로 보여야 함"
+  },
+  {
+   "id": "M21",
+   "project": "마루에너지 탭 용접기 3호기",
+   "equipment": "탭 용접기",
+   "date": "2026-11-18",
+   "title": "용접 출력 재검토",
+   "topics": [
+    {
+     "heading": "1. 용접 출력",
+     "pnt": "2.2 kW에서 용접 강도 미달 2건 발생했습니다. 2.3 kW로 올리고 혼 교체 주기를 줄이겠습니다.",
+     "customer": "강도가 우선입니다. 2.3 kW 동의합니다. 기존 2.2 결정은 변경하는 걸로.",
+     "owner": "가상 설계",
+     "due": "12/02",
+     "note": "변경"
+    },
+    {
+     "heading": "2. 혼 교체 주기",
+     "pnt": "혼 교체 주기 20만 타 → 15만 타.",
+     "customer": "네 그렇게 하시죠.",
+     "owner": "가상 설계",
+     "due": "12/02",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "용접 출력",
+     "item_aliases": [
+      "초음파 출력"
+     ],
+     "before": "2.2 kW",
+     "after": "2.3 kW",
+     "after_accept": [
+      "2.3 kW"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "혼 교체 주기",
+     "item_aliases": [
+      "혼 교체"
+     ],
+     "before": "20만 타",
+     "after": "15만 타",
+     "after_accept": [
+      "15만 타"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "이전 합의를 뒤집음",
+    "한 안건에 항목 두 개"
+   ],
+   "expect_check": "이전 합의(2.2)와 다른 새 합의(2.3): 합의 충돌 경고 대상"
+  },
+  {
+   "id": "M22",
+   "project": "단비셀 화성 충방전기 2라인",
+   "equipment": "충방전기",
+   "date": "2026-10-01",
+   "title": "충방전 조건 협의",
+   "topics": [
+    {
+     "heading": "1. 충전 전류",
+     "pnt": "충전 전류 0.1C 유지가 저희 권장입니다.",
+     "customer": "0.2C로 올리면 화성 시간이 줄어드니 검토 부탁드립니다.",
+     "owner": "가상 전장",
+     "due": "10/15",
+     "note": ""
+    },
+    {
+     "heading": "2. 채널 수",
+     "pnt": "랙당 채널 256ch 그대로입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 온도 관리",
+     "pnt": "챔버 온도 25±2℃를 25±1℃로 관리 범위를 좁혀 달라는 요청이 있었습니다.",
+     "customer": "그건 없던 걸로 해 주세요. 기존 ±2로 충분합니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "충전 전류",
+     "item_aliases": [
+      "화성 충전 전류"
+     ],
+     "before": "0.1C",
+     "after": "0.2C",
+     "after_accept": [
+      "0.2C"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "챔버 온도 관리 범위",
+     "item_aliases": [
+      "온도 관리 범위",
+      "챔버 온도"
+     ],
+     "before": "25±2℃",
+     "after": "25±1℃",
+     "after_accept": [
+      "25±1℃"
+     ],
+     "state": "철회",
+     "state_accept": [
+      "철회"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "고객 요청이 고객 칸",
+    "돌려 말한 철회",
+    "변경 없는 안건이 섞임"
+   ]
+  },
+  {
+   "id": "M23",
+   "project": "단비셀 화성 충방전기 2라인",
+   "equipment": "충방전기",
+   "date": "2026-10-15",
+   "title": "충전 전류 회신",
+   "topics": [
+    {
+     "heading": "1. 충전 전류",
+     "pnt": "0.2C 시험 결과 용량 편차가 커서 0.15C를 제안드립니다.",
+     "customer": "0.15C면 화성 시간 목표에 맞습니다. 이견 없습니다.",
+     "owner": "가상 전장",
+     "due": "10/29",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "충전 전류",
+     "item_aliases": [
+      "화성 충전 전류"
+     ],
+     "before": "0.1C",
+     "after": "0.15C",
+     "after_accept": [
+      "0.15C"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "요청과 다른 값으로 합의",
+    "돌려 말한 합의"
+   ]
+  },
+  {
+   "id": "M24",
+   "project": "단비셀 화성 충방전기 2라인",
+   "equipment": "충방전기",
+   "date": "2026-11-12",
+   "title": "충방전기 라인 운영 회의",
+   "topics": [
+    {
+     "heading": "1. 가동률",
+     "pnt": "10월 가동률 94%, 불량률 0.8%.",
+     "customer": "좋습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 충전 전류",
+     "pnt": "0.15C 적용 후 화성 시간 18시간 → 14시간으로 줄었습니다.",
+     "customer": "효과 확인했습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 다음 회의",
+     "pnt": "12월 첫째 주.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자",
+    "지난 합의를 다시 언급"
+   ]
+  },
+  {
+   "id": "M25",
+   "project": "이음소재 전극 표면 검사기",
+   "equipment": "검사기",
+   "date": "2026-10-19",
+   "title": "검사기 사양 협의",
+   "topics": [
+    {
+     "heading": "1. 검출 크기",
+     "pnt": "최소 검출 크기 50 ㎛입니다.",
+     "customer": "30 ㎛까지 잡아 주셨으면 합니다.",
+     "owner": "가상 비전",
+     "due": "11/02",
+     "note": ""
+    },
+    {
+     "heading": "2. 검사 폭",
+     "pnt": "검사 폭 700 mm",
+     "customer": "700 mm 맞습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 불량 마킹",
+     "pnt": "불량 마킹을 잉크에서 라벨로 바꾸는 안은 다음 회의에서 정하기로 했습니다.",
+     "customer": "네 그때 얘기하죠.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "최소 검출 크기",
+     "item_aliases": [
+      "검출 크기",
+      "검출 사이즈"
+     ],
+     "before": "50 ㎛",
+     "after": "30 ㎛",
+     "after_accept": [
+      "30 ㎛"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "불량 마킹 방식",
+     "item_aliases": [
+      "불량 마킹"
+     ],
+     "before": "잉크",
+     "after": "라벨",
+     "after_accept": [
+      "라벨"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류",
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "직접 요청",
+    "숫자가 아닌 값",
+    "돌려 말한 보류"
+   ]
+  },
+  {
+   "id": "M26",
+   "project": "이음소재 전극 표면 검사기",
+   "equipment": "검사기",
+   "date": "2026-11-02",
+   "title": "검출 크기 회신",
+   "topics": [
+    {
+     "heading": "1. 검출 크기",
+     "pnt": "30 ㎛는 카메라 교체가 필요하고, 현 카메라로 40 ㎛까지는 됩니다.",
+     "customer": "40 ㎛로 하고 카메라 교체는 하지 않는 것으로 정리하죠.",
+     "owner": "가상 비전",
+     "due": "11/16",
+     "note": ""
+    },
+    {
+     "heading": "2. 불량 마킹",
+     "pnt": "라벨 방식 견적 공유드립니다.",
+     "customer": "견적 보고 다음 주에 말씀드리겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "최소 검출 크기",
+     "item_aliases": [
+      "검출 크기",
+      "검출 사이즈"
+     ],
+     "before": "50 ㎛",
+     "after": "40 ㎛",
+     "after_accept": [
+      "40 ㎛"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    },
+    {
+     "item": "불량 마킹 방식",
+     "item_aliases": [
+      "불량 마킹"
+     ],
+     "before": "잉크",
+     "after": "라벨",
+     "after_accept": [
+      "라벨"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류",
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "요청과 다른 값으로 합의",
+    "돌려 말한 합의",
+    "숫자가 아닌 값"
+   ]
+  },
+  {
+   "id": "M27",
+   "project": "이음소재 전극 표면 검사기",
+   "equipment": "검사기",
+   "date": "2026-11-16",
+   "title": "불량 마킹 결정",
+   "topics": [
+    {
+     "heading": "1. 불량 마킹",
+     "pnt": "라벨 방식 견적 확인하셨는지요.",
+     "customer": "단가가 높아서 잉크 방식 그대로 쓰겠습니다. 라벨 건은 철회합니다.",
+     "owner": "",
+     "due": "",
+     "note": "철회"
+    }
+   ],
+   "truth": [
+    {
+     "item": "불량 마킹 방식",
+     "item_aliases": [
+      "불량 마킹"
+     ],
+     "before": "잉크",
+     "after": "라벨",
+     "after_accept": [
+      "라벨"
+     ],
+     "state": "철회",
+     "state_accept": [
+      "철회"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "숫자가 아닌 값",
+    "철회"
+   ]
+  },
+  {
+   "id": "M28",
+   "project": "아라전지 프레스 4호기",
+   "equipment": "프레스",
+   "date": "2026-10-26",
+   "title": "프레스 정기 회의",
+   "topics": [
+    {
+     "heading": "1. 압력",
+     "pnt": "프레스 압력 50 t는 사양대로입니다.",
+     "customer": "맞습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 금형",
+     "pnt": "금형 교체 시간 15분 측정됐습니다.",
+     "customer": "목표 20분 이내라 좋습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 일정",
+     "pnt": "설치 완료 11월 9일.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "M29",
+   "project": "아라전지 프레스 4호기",
+   "equipment": "프레스",
+   "date": "2026-11-09",
+   "title": "프레스 설치 회의",
+   "topics": [
+    {
+     "heading": "1. 안전 펜스",
+     "pnt": "안전 펜스 높이를 1.8 m에서 2.0 m로 높여 달라는 요청입니다.",
+     "customer": "",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 압력 표시",
+     "pnt": "압력 표시 단위를 t에서 kN으로 바꿔 달라고 하셨는데, 화면 수정은 가능합니다.",
+     "customer": "네 kN으로 바꿔 주세요.",
+     "owner": "가상 제어",
+     "due": "11/23",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "안전 펜스 높이",
+     "item_aliases": [
+      "펜스 높이"
+     ],
+     "before": "1.8 m",
+     "after": "2.0 m",
+     "after_accept": [
+      "2.0 m"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    },
+    {
+     "item": "압력 표시 단위",
+     "item_aliases": [
+      "압력 단위"
+     ],
+     "before": "t",
+     "after": "kN",
+     "after_accept": [
+      "kN"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "응답 없는 요청",
+    "빈 칸",
+    "숫자가 아닌 값",
+    "돌려 말한 합의"
+   ]
+  },
+  {
+   "id": "M30",
+   "project": "아라전지 프레스 4호기",
+   "equipment": "프레스",
+   "date": "2026-11-23",
+   "title": "프레스 인수 회의",
+   "topics": [
+    {
+     "heading": "1. 인수",
+     "pnt": "인수 시험 3회 모두 합격.",
+     "customer": "인수 서명하겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 표시 단위",
+     "pnt": "kN 표시 반영 완료했습니다.",
+     "customer": "확인했습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "지난 합의를 다시 언급"
+   ]
+  }
+ ]
+}
