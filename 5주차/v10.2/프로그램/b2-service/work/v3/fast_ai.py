@@ -247,6 +247,11 @@ def _extract_validated(w,source_lines,topics,on_phase=None,use_cache=True):
     from work.v3 import value_fix
     if value_fix.enabled():
         items=value_fix.apply(items,source_lines);metrics['value_fixed']=sum(1 for x in items if x.get('value_fix'))
+    # v10.2 헛짚음 줄이기: 그대로 둔다는 값·시험 측정 숫자·날짜만 있는 일정은 변경 기록에서 뺀다(바꾸는 말이 근거에 있으면 남김).
+    from work.v3 import nochange
+    if nochange.enabled():
+        items,gone=nochange.apply(items,source_lines)
+        if gone:metrics['nochange_dropped']=gone
     # v10.2 상태 2단계 판단: '요청'으로 남은 항목만 다시 묻고, 수락 줄을 인용하고 규칙 점검을 통과해야 합의로 올린다.
     from work.v3 import state_judge
     try:
@@ -283,7 +288,8 @@ def extract(w,source_lines,topics,on_phase=None):
     enabled=analysis_cache.root() is not None and not llm.available()
     from work.v3 import state_judge
     from work.v3 import value_fix
-    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.tag() if state_judge.enabled() else '')+('+'+value_fix.VERSION if value_fix.enabled() else '')}
+    from work.v3 import nochange
+    inputs={'lines':source_lines,'topics':topics,'pipeline':VERSION+('+'+state_judge.tag() if state_judge.enabled() else '')+('+'+value_fix.VERSION if value_fix.enabled() else '')+('+'+nochange.VERSION if nochange.enabled() else '')}
     started=time.perf_counter()
     cached=analysis_cache.read('meeting-extraction',inputs) if enabled else None
     if cached:
