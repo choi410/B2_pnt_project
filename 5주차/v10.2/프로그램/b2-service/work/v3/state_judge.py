@@ -20,7 +20,7 @@ import re
 import time
 from pathlib import Path
 
-VERSION = 'state-judge-3'
+VERSION = 'state-judge-4'
 EXAMPLES = Path(__file__).with_name('state_examples.json')
 
 
@@ -139,6 +139,9 @@ def verify(answer, item, block):
             return False, 'accept_before_value'
     if _GUARD.search(_PAST_OK.sub(' ', accept_text)):
         return False, 'guarded_accept'
+    # "네 4로 부탁드립니다"는 요청을 다시 말한 것이다(헛짚음 개발 묶음 F02). 합의·확정·승인 같은 말이 함께 있을 때만 수락으로 본다.
+    if re.search(r'부탁|주셨으면', accept_text) and not _EXPLICIT.search(accept_text):
+        return False, 'request_wording'
     if accept != value and _speaker(texts[accept]) == _speaker(texts[value]) and not _EXPLICIT.search(accept_text):
         return False, 'same_speaker'
     if accept == value and not _EXPLICIT.search(accept_text):

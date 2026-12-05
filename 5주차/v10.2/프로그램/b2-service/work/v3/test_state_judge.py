@@ -49,6 +49,13 @@ def test_past_approval_is_not_a_condition_but_must_do_is():
     assert verify(AGREE('L2', 'L2', '30'), {'after': '30'}, b)[0] is False
 
 
+def test_polite_request_is_not_acceptance():
+    b = L('1. 컨베이어 속도', '[pnt] 컨베이어 속도를 3 m/min에서 4 m/min으로 올려 달라는 요청 받았습니다.', '[고객사] 네 4로 부탁드립니다.')
+    assert verify(AGREE('L3', 'L2', '4'), {'after': '4 m/min'}, b) == (False, 'request_wording')
+    b = L('1. 컨베이어 속도', '[pnt] 4 m/min 시험 결과 이상 없었습니다.', '[고객사] 그럼 4로 적용해 주세요.')
+    assert verify(AGREE('L3', 'L2', '4'), {'after': '4 m/min'}, b) == (True, 'ok')
+
+
 def test_suggest_mode_keeps_state_and_promote_mode_changes_it(monkeypatch):
     from work.v3 import state_judge
     lines = L('1. 권취 텐션', '[pnt] 22 N 조건으로 시험했고 텔레스코핑 없었습니다.', '[고객사] 그럼 22로 정하겠습니다.')
