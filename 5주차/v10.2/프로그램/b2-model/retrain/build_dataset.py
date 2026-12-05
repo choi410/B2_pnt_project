@@ -56,7 +56,8 @@ def examples(m, items):
         answer = json.dumps({'notes': notes[:12], 'changes': changes[:12]}, ensure_ascii=False, separators=(',', ':'))
         out.append({'messages': fast_ai.joint_messages(lines, [], category_names([])) + [{'role': 'assistant', 'content': answer}],
                     'meta': {'meeting_id': m['id'], 'file_sha256': m.get('fingerprint'), 'items': len(changes),
-                             'sentences': bool(back), 'extraction_version': fast_ai.VERSION}})
+                             'sentences': bool(back), 'extraction_version': fast_ai.VERSION,
+                             'origin': 'virtual'}})
     return out
 
 

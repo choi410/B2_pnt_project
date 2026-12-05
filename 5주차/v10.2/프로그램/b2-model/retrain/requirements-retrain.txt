@@ -1,4 +1,8 @@
 # A100 재학습용(서비스 실행에는 필요 없음)
 torch>=2.4
-transformers>=4.57
+transformers>=5.0   # Qwen3.5(qwen3_5) 모델 코드가 들어 있는 판
 peft>=0.17
+openpyxl            # seed/seed_dataset.py (Excel 양식 만들기)
+# 선택(속도): Qwen3.5 선형 주의 층 GPU 커널. 없으면 느린 torch 구현으로 돈다.
+# flash-linear-attention
+# causal-conv1d
