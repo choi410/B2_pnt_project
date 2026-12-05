@@ -1,0 +1,693 @@
+{
+ "meta": {
+  "name": "헛짚음 개발용 v1 (16건)",
+  "documents": 16,
+  "truth_items": 8,
+  "no_change_documents": 8,
+  "note": "모든 회사·프로젝트·수치는 가상. 개발 중 사용 가능. 숨김 v1·v2와 내용이 다르다."
+ },
+ "documents": [
+  {
+   "id": "F01",
+   "project": "보람소재 건조기 2호기",
+   "equipment": "건조기",
+   "date": "2026-08-03",
+   "title": "건조기 시운전 결과",
+   "topics": [
+    {
+     "heading": "1. 시운전",
+     "pnt": "건조 온도 120℃에서 잔류 용제 210 ppm, 기준 300 ppm 이하 만족.",
+     "customer": "좋습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 풍량",
+     "pnt": "풍량 측정값 42 ㎥/min, 설계값 40 ㎥/min 대비 정상.",
+     "customer": "확인했습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 일정",
+     "pnt": "최종 검수 8월 20일.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "F02",
+   "project": "보람소재 건조기 2호기",
+   "equipment": "건조기",
+   "date": "2026-08-20",
+   "title": "건조기 검수 회의",
+   "topics": [
+    {
+     "heading": "1. 건조 온도",
+     "pnt": "건조 온도 120℃ 그대로 갑니다.",
+     "customer": "네 유지해 주세요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 컨베이어 속도",
+     "pnt": "컨베이어 속도를 3 m/min에서 4 m/min으로 올려 달라는 요청 받았습니다.",
+     "customer": "네 4로 부탁드립니다.",
+     "owner": "가상 기계",
+     "due": "9/3",
+     "note": ""
+    },
+    {
+     "heading": "3. 검수 결과",
+     "pnt": "검수 항목 18개 중 18개 합격.",
+     "customer": "수고하셨습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "컨베이어 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "3 m/min",
+     "after": "4 m/min",
+     "after_accept": [
+      "4 m/min"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "유지 확인이 섞임",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "F03",
+   "project": "보람소재 건조기 2호기",
+   "equipment": "건조기",
+   "date": "2026-09-03",
+   "title": "컨베이어 속도 결정",
+   "topics": [
+    {
+     "heading": "1. 컨베이어 속도",
+     "pnt": "4 m/min 시험 결과 건조 상태 이상 없었습니다.",
+     "customer": "그럼 4로 적용해 주세요.",
+     "owner": "가상 기계",
+     "due": "9/17",
+     "note": ""
+    },
+    {
+     "heading": "2. 지난 결정 확인",
+     "pnt": "건조 온도는 지난번 합의한 120℃ 그대로입니다.",
+     "customer": "맞습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "컨베이어 속도",
+     "item_aliases": [
+      "속도"
+     ],
+     "before": "3 m/min",
+     "after": "4 m/min",
+     "after_accept": [
+      "4 m/min"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "이전 합의를 다시 말함",
+    "돌려 말한 합의"
+   ]
+  },
+  {
+   "id": "F04",
+   "project": "보람소재 건조기 2호기",
+   "equipment": "건조기",
+   "date": "2026-10-01",
+   "title": "건조기 운영 회의",
+   "topics": [
+    {
+     "heading": "1. 가동률",
+     "pnt": "9월 가동률 96.5%, 비가동 12시간.",
+     "customer": "좋네요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 컨베이어 속도",
+     "pnt": "4 m/min 적용 후 생산량 25% 늘었습니다.",
+     "customer": "효과 좋습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 다음 회의",
+     "pnt": "11월 첫 주.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "지난 합의를 다시 언급",
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "F05",
+   "project": "한결에너지 레이저 노칭기",
+   "equipment": "레이저 노칭기",
+   "date": "2026-08-11",
+   "title": "레이저 노칭 협의",
+   "topics": [
+    {
+     "heading": "1. 레이저 출력",
+     "pnt": "레이저 출력 200 W는 현행대로 유지합니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 절단 속도",
+     "pnt": "절단 속도 1.0 m/s를 1.2 m/s로 높이는 안은 버 데이터 보고 정하겠습니다.",
+     "customer": "알겠습니다. 다음 회의에서 정하죠.",
+     "owner": "",
+     "due": "",
+     "note": "보류"
+    },
+    {
+     "heading": "3. 시험 결과",
+     "pnt": "1.2 m/s 1차 시험에서 버 높이 평균 8 ㎛, 최대 11 ㎛.",
+     "customer": "기준이 10이니 조금 넘네요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "절단 속도",
+     "item_aliases": [],
+     "before": "1.0 m/s",
+     "after": "1.2 m/s",
+     "after_accept": [
+      "1.2 m/s"
+     ],
+     "state": "보류",
+     "state_accept": [
+      "보류"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "사양 아닌 숫자",
+    "유지 확인이 섞임"
+   ]
+  },
+  {
+   "id": "F06",
+   "project": "한결에너지 레이저 노칭기",
+   "equipment": "레이저 노칭기",
+   "date": "2026-08-25",
+   "title": "레이저 노칭 정기 회의",
+   "topics": [
+    {
+     "heading": "1. 버 높이 재시험",
+     "pnt": "조건 조정 후 1.2 m/s에서 버 최대 9 ㎛입니다.",
+     "customer": "데이터 공유 감사합니다. 결정은 다음 주 품질회의 후에 하겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 인원",
+     "pnt": "시운전 인원 PNT 2명, 고객 2명.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [
+    {
+     "item": "절단 속도",
+     "after": "1.2 m/s"
+    }
+   ],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자",
+    "결정 미룸(새 상태 아님)"
+   ]
+  },
+  {
+   "id": "F07",
+   "project": "한결에너지 레이저 노칭기",
+   "equipment": "레이저 노칭기",
+   "date": "2026-09-01",
+   "title": "절단 속도 결정",
+   "topics": [
+    {
+     "heading": "1. 절단 속도",
+     "pnt": "품질회의 결과 공유 부탁드립니다.",
+     "customer": "1.2 m/s 적용하는 걸로 결론 났습니다. 진행해 주세요.",
+     "owner": "가상 설계",
+     "due": "9/15",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "절단 속도",
+     "item_aliases": [],
+     "before": "1.0 m/s",
+     "after": "1.2 m/s",
+     "after_accept": [
+      "1.2 m/s"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "돌려 말한 합의"
+   ]
+  },
+  {
+   "id": "F08",
+   "project": "고운전지 셀 포장기",
+   "equipment": "포장기",
+   "date": "2026-08-18",
+   "title": "포장기 사양 재확인",
+   "topics": [
+    {
+     "heading": "1. 박스 규격",
+     "pnt": "박스 규격 400×300×200 mm 기존과 동일합니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 팔레트 적재",
+     "pnt": "팔레트당 12박스, 4단 적재로 지난 회의와 같습니다.",
+     "customer": "이상 없습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 라벨",
+     "pnt": "라벨 위치 우측 상단 그대로입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "4. 납기",
+     "pnt": "납기 9월 30일입니다.",
+     "customer": "확인했습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "유지 확인만"
+   ]
+  },
+  {
+   "id": "F09",
+   "project": "고운전지 셀 포장기",
+   "equipment": "포장기",
+   "date": "2026-09-08",
+   "title": "포장기 변경 협의",
+   "topics": [
+    {
+     "heading": "1. 팔레트 적재",
+     "pnt": "팔레트당 12박스에서 16박스로 늘리는 요청 주셨는데, 하중 계산상 14박스까지입니다.",
+     "customer": "14박스로 하시죠.",
+     "owner": "가상 기계",
+     "due": "9/22",
+     "note": ""
+    },
+    {
+     "heading": "2. 박스 규격",
+     "pnt": "박스 규격은 바꾸지 않습니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "팔레트 적재 수량",
+     "item_aliases": [
+      "팔레트 적재"
+     ],
+     "before": "팔레트당 12박스",
+     "after": "팔레트당 14박스",
+     "after_accept": [
+      "팔레트당 14박스",
+      "14박스"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "요청과 다른 값으로 합의",
+    "유지 확인이 섞임"
+   ]
+  },
+  {
+   "id": "F10",
+   "project": "푸름케미칼 전해액 혼합기",
+   "equipment": "전해액 혼합기",
+   "date": "2026-08-24",
+   "title": "혼합기 품질 회의",
+   "topics": [
+    {
+     "heading": "1. 수분 측정",
+     "pnt": "배치 5회 수분 8, 9, 7, 8, 9 ppm. 기준 20 ppm 이하.",
+     "customer": "좋습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 혼합 시간",
+     "pnt": "혼합 시간 40분 그대로 운전 중입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 비용",
+     "pnt": "필터 교체 비용 1회 120만 원입니다.",
+     "customer": "예산 반영하겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자",
+    "비용"
+   ]
+  },
+  {
+   "id": "F11",
+   "project": "푸름케미칼 전해액 혼합기",
+   "equipment": "전해액 혼합기",
+   "date": "2026-09-14",
+   "title": "혼합 시간 협의",
+   "topics": [
+    {
+     "heading": "1. 혼합 시간",
+     "pnt": "혼합 시간을 40분에서 30분으로 줄여 달라고 하셨습니다. 균일도 시험 필요합니다.",
+     "customer": "시험해 보고 알려 주세요.",
+     "owner": "가상 공정",
+     "due": "9/28",
+     "note": ""
+    },
+    {
+     "heading": "2. 수분 결과",
+     "pnt": "이번 달 수분 평균 8 ppm.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "혼합 시간",
+     "item_aliases": [],
+     "before": "40분",
+     "after": "30분",
+     "after_accept": [
+      "30분"
+     ],
+     "state": "요청",
+     "state_accept": [
+      "요청"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "F12",
+   "project": "푸름케미칼 전해액 혼합기",
+   "equipment": "전해액 혼합기",
+   "date": "2026-09-28",
+   "title": "혼합 시간 회신",
+   "topics": [
+    {
+     "heading": "1. 혼합 시간",
+     "pnt": "30분 균일도 시험 3회 모두 합격입니다.",
+     "customer": "그럼 그대로 30분 적용합시다.",
+     "owner": "가상 공정",
+     "due": "10/12",
+     "note": ""
+    },
+    {
+     "heading": "2. 시험값",
+     "pnt": "편차 0.3%, 0.4%, 0.2%.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "혼합 시간",
+     "item_aliases": [],
+     "before": "40분",
+     "after": "30분",
+     "after_accept": [
+      "30분"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "돌려 말한 합의",
+    "사양 아닌 숫자",
+    "'그대로'가 합의 문장 안에 있음"
+   ]
+  },
+  {
+   "id": "F13",
+   "project": "새길소재 롤투롤 검사기",
+   "equipment": "검사기",
+   "date": "2026-08-31",
+   "title": "검사기 정기 회의",
+   "topics": [
+    {
+     "heading": "1. 검출률",
+     "pnt": "8월 검출률 99.2%, 과검 0.5%.",
+     "customer": "과검이 조금 높네요. 원인 확인 부탁드립니다.",
+     "owner": "가상 비전",
+     "due": "9/14",
+     "note": ""
+    },
+    {
+     "heading": "2. 카메라",
+     "pnt": "카메라 4대 그대로입니다.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자",
+    "조치 요청(사양 변경 아님)"
+   ]
+  },
+  {
+   "id": "F14",
+   "project": "새길소재 롤투롤 검사기",
+   "equipment": "검사기",
+   "date": "2026-09-14",
+   "title": "과검 원인 보고",
+   "topics": [
+    {
+     "heading": "1. 과검 원인",
+     "pnt": "조명 밝기 편차가 원인이었습니다. 조명 컨트롤러 설정을 다시 맞췄고 과검 0.2%로 내려갔습니다.",
+     "customer": "해결됐네요. 감사합니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 검출 기준",
+     "pnt": "검출 기준 100 ㎛ 유지.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "사양 아닌 숫자",
+    "조치 결과 보고"
+   ]
+  },
+  {
+   "id": "F15",
+   "project": "새길소재 롤투롤 검사기",
+   "equipment": "검사기",
+   "date": "2026-09-28",
+   "title": "검출 기준 변경",
+   "topics": [
+    {
+     "heading": "1. 검출 기준",
+     "pnt": "검출 기준을 100 ㎛에서 80 ㎛로 낮추자는 요청입니다.",
+     "customer": "네 80 ㎛로 해 주세요. 확정입니다.",
+     "owner": "가상 비전",
+     "due": "10/12",
+     "note": "확정"
+    },
+    {
+     "heading": "2. 과검률",
+     "pnt": "현재 과검 0.2%, 80 ㎛로 낮추면 0.4% 예상.",
+     "customer": "감수하겠습니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [
+    {
+     "item": "검출 기준",
+     "item_aliases": [
+      "검출 크기"
+     ],
+     "before": "100 ㎛",
+     "after": "80 ㎛",
+     "after_accept": [
+      "80 ㎛"
+     ],
+     "state": "합의",
+     "state_accept": [
+      "합의"
+     ]
+    }
+   ],
+   "optional": [],
+   "tags": [
+    "사양 아닌 숫자"
+   ]
+  },
+  {
+   "id": "F16",
+   "project": "새길소재 롤투롤 검사기",
+   "equipment": "검사기",
+   "date": "2026-10-12",
+   "title": "검사기 운영 회의",
+   "topics": [
+    {
+     "heading": "1. 검출 기준",
+     "pnt": "80 ㎛ 적용 완료. 과검 0.35%.",
+     "customer": "예상보다 낮네요.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "2. 교육",
+     "pnt": "신규 운영자 교육 3명 완료.",
+     "customer": "감사합니다.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    },
+    {
+     "heading": "3. 다음 점검",
+     "pnt": "다음 정기 점검 12월.",
+     "customer": "네.",
+     "owner": "",
+     "due": "",
+     "note": ""
+    }
+   ],
+   "truth": [],
+   "optional": [],
+   "tags": [
+    "변경 없음",
+    "지난 합의를 다시 언급",
+    "사양 아닌 숫자"
+   ]
+  }
+ ]
+}
